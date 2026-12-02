@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Award, BadgeCheck, Download, LoaderCircle } from 'lucide-react';
 import { loadFirestore } from '@/lib/firebase-browser';
 import { ASSESSMENT_COHORT } from '@/lib/assessment';
@@ -81,7 +82,8 @@ export default function CertificateContent() {
   return (
     <div className="pt-16 bg-black text-white min-h-screen">
       <section className="max-w-3xl mx-auto px-5 sm:px-6 py-12 sm:py-16">
-        <p className="text-xs font-semibold tracking-[0.2em] uppercase text-yellow-500 mb-3">Bitcoin Diploma · Cohort 8</p>
+        <Link href="/grade" className="text-sm text-gray-400 hover:text-white">← All steps</Link>
+        <p className="text-xs font-semibold tracking-[0.2em] uppercase text-yellow-500 mt-4 mb-3">Bitcoin Diploma · Cohort 8 · Step 4</p>
         <h1 className="text-3xl sm:text-5xl font-semibold leading-[1.1] tracking-tight">
           Your <span className="text-yellow-500">certificate</span>
         </h1>

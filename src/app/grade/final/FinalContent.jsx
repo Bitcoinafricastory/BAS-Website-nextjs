@@ -10,8 +10,10 @@ import {
   SURVEY_CONSENT,
   SURVEY_MAX_CHARS,
   SURVEY_QUESTIONS,
+  finalDoneKey,
   submittedKey,
 } from '@/lib/final-survey';
+import Link from 'next/link';
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -101,6 +103,7 @@ export default function FinalContent() {
     setSubmitError('');
     try {
       await saveResponse({ name, email, answers: answers.map((a) => a.trim()), consent });
+      try { localStorage.setItem(finalDoneKey(email), '1'); } catch { /* private mode */ }
       setStep('done');
       window.scrollTo(0, 0);
     } catch (err) {
@@ -120,12 +123,13 @@ export default function FinalContent() {
   return (
     <div className="pt-16 bg-black text-white min-h-screen">
       <section className="max-w-3xl mx-auto px-5 sm:px-6 py-12 sm:py-16">
-        <p className="text-xs font-semibold tracking-[0.2em] uppercase text-yellow-500 mb-3">Bitcoin Diploma · Cohort 8 · Part 2</p>
+        <Link href="/grade" className="text-sm text-gray-400 hover:text-white">← All steps</Link>
+        <p className="text-xs font-semibold tracking-[0.2em] uppercase text-yellow-500 mt-4 mb-3">Bitcoin Diploma · Cohort 8 · Step 3 · 10 points</p>
         <h1 className="text-3xl sm:text-5xl font-semibold leading-[1.1] tracking-tight">
           Your <span className="text-yellow-500">story</span>
         </h1>
         <p className="text-gray-400 text-base sm:text-lg mt-4">
-          Ten questions about your time on the course. There are no right or wrong answers: write in your own words.
+          Ten questions about your time on the course. Answer all ten for 10 points. There are no right or wrong answers: write in your own words.
         </p>
 
         {step === 'start' && (
@@ -198,6 +202,7 @@ export default function FinalContent() {
             <CheckCircle2 className="mx-auto text-yellow-500" size={48} />
             <h2 className="text-2xl font-semibold mt-4">Thank you, {name.split(' ')[0]}!</h2>
             <p className="text-gray-400 mt-3">That&apos;s the Bitcoin Diploma done. Results will be shared at graduation.</p>
+            <Link href="/grade" className="mt-6 inline-flex items-center px-5 py-3 border border-line text-white font-semibold rounded-xl hover:border-yellow-500 transition-colors">Back to the steps</Link>
           </div>
         )}
       </section>

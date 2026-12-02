@@ -31,3 +31,5 @@ export const SURVEY_CONSENT = [
 // Remembered on the student's own device after they submit the assessment,
 // so /grade/final can show when it opens. The database rule is what counts.
 export const submittedKey = (email) => `bas-grade-submitted:${email}`;
+// Set after part 2 is sent, so /grade can tick the step.
+export const finalDoneKey = (email) => `bas-grade-final-done:${email}`;
