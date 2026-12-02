@@ -31,7 +31,16 @@ service cloud.firestore {
         'submittedEntities',
         'staff',
         'activityLog',
-        'aiUsage'
+        'aiUsage',
+        // BAS Studio's own data. Studio reads and writes these with the Admin SDK,
+        // which ignores these rules; the site never reads them. 'settings' holds
+        // API keys and the Studio passcode, so it must never be public.
+        'settings',
+        'chats',
+        'newsletters',
+        'outreach',
+        'distribution',
+        'sources'
       ];
     }
 
