@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { CheckCircle2, Clock, LoaderCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, Check, Clock, LoaderCircle } from 'lucide-react';
 import { loadFirestore } from '@/lib/firebase-browser';
 import { ASSESSMENT_COHORT } from '@/lib/assessment';
 import {
@@ -60,14 +60,33 @@ export default function FinalContent() {
   const [consent, setConsent] = useState('');
   const [missing, setMissing] = useState([]);
   const [submitError, setSubmitError] = useState('');
+  const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  // Fill in what this device already knows from the quiz, and say up front
+  // if part 2 isn't open yet for that email.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      let em = '';
+      let n = '';
+      try {
+        em = localStorage.getItem('bas-grade-email') || '';
+        n = localStorage.getItem('bas-grade-name') || '';
+      } catch { /* private mode */ }
+      if (em) setEmail(em);
+      if (n) setName(n);
+      const opens = em ? opensAt(em) : null;
+      if (opens && opens > new Date()) setNotYet(opens);
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
 
   const begin = (e) => {
     e.preventDefault();
     const n = name.trim();
     const em = email.trim().toLowerCase();
     if (n.length < 2) return setStartError('Please enter your full name.');
-    if (!EMAIL_RE.test(em)) return setStartError('Please enter the email you used for the assessment.');
+    if (!EMAIL_RE.test(em)) return setStartError('Please enter the email you used for the quiz.');
     setName(n);
     setEmail(em);
     setStartError('');
@@ -86,7 +105,8 @@ export default function FinalContent() {
     setMissing((prev) => prev.filter((j) => j !== i));
   };
 
-  const submit = async () => {
+  // First tap checks everything is filled in and asks to confirm; the second sends.
+  const check = () => {
     const gaps = answers.map((a, i) => (a.trim().length < 2 ? i : null)).filter((i) => i !== null);
     if (gaps.length || !consent) {
       setMissing(gaps);
@@ -98,7 +118,11 @@ export default function FinalContent() {
       if (gaps.length) document.getElementById(`a${gaps[0]}`)?.focus();
       return;
     }
-    if (!window.confirm("Send your answers? You can't change them after this.")) return;
+    setSubmitError('');
+    setConfirming(true);
+  };
+
+  const submit = async () => {
     setBusy(true);
     setSubmitError('');
     try {
@@ -107,9 +131,10 @@ export default function FinalContent() {
       setStep('done');
       window.scrollTo(0, 0);
     } catch (err) {
+      setConfirming(false);
       if (err?.code === 'permission-denied') {
         setSubmitError(
-          `We couldn't accept this for ${email}. This part opens ${FINAL_WAIT_HOURS} hours after you submit the assessment, using the same email, and each student sends it once. If you've done both, contact us on WhatsApp.`,
+          `We couldn't accept this for ${email}. This part opens ${FINAL_WAIT_HOURS} hours after you submit the quiz, using the same email, and each student sends it once. If you've done both, contact us on WhatsApp.`,
         );
       } else {
         console.error('Final survey submit error:', err);
@@ -120,92 +145,92 @@ export default function FinalContent() {
     }
   };
 
+  const filled = answers.filter((a) => a.trim().length >= 2).length;
+
   return (
-    <div className="pt-16 bg-black text-white min-h-screen">
-      <section className="max-w-3xl mx-auto px-5 sm:px-6 py-12 sm:py-16">
-        <Link href="/grade" className="text-sm text-gray-400 hover:text-white">← All steps</Link>
-        <p className="text-xs font-semibold tracking-[0.2em] uppercase text-yellow-500 mt-4 mb-3">Bitcoin Diploma · Cohort 8 · Step 3 · 10 points</p>
-        <h1 className="text-3xl sm:text-5xl font-semibold leading-[1.1] tracking-tight">
-          Your <span className="text-yellow-500">story</span>
-        </h1>
-        <p className="text-gray-400 text-base sm:text-lg mt-4">
-          Ten questions about your time on the course. Answer all ten for 10 points. There are no right or wrong answers: write in your own words.
-        </p>
+    <section className="max-w-3xl mx-auto px-4 sm:px-8 py-6 sm:py-12">
+      <Link href="/grade" className="nl-link"><ArrowLeft size={18} /> All steps</Link>
+      <h1 className="nl-h1 mt-2">Your story</h1>
+      <p className="nl-sub mt-3 sm:text-lg">
+        Ten questions about your time on the course, worth 10 points. There are no right or wrong answers: write in your own words.
+      </p>
 
-        {step === 'start' && (
-          <form onSubmit={begin} className="mt-10 bg-surface border border-line rounded-3xl p-6 sm:p-8">
-            <ul className="space-y-2 text-gray-300 list-disc pl-5">
-              <li>This part opens {FINAL_WAIT_HOURS} hours after you submit the assessment.</li>
-              <li>Use the same email you used for the assessment.</li>
-              <li>Answer every question, then send once.</li>
-            </ul>
-            <label htmlFor="final-name" className="block text-sm font-medium mt-8 mb-2">Full name</label>
-            <input id="final-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="e.g. Ada Okafor"
-              className="w-full px-4 py-3 bg-black border border-line rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-yellow-500" />
-            <label htmlFor="final-email" className="block text-sm font-medium mt-5 mb-2">Email you used for the assessment</label>
-            <input id="final-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com"
-              className="w-full px-4 py-3 bg-black border border-line rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-yellow-500" />
-            {startError && <p className="text-red-400 text-sm mt-3">{startError}</p>}
-            {notYet && (
-              <p className="flex gap-2 items-start text-yellow-500 text-sm mt-4">
-                <Clock size={18} className="flex-none mt-0.5" />
-                <span>Not yet. This part opens for you at {timeLabel(notYet)}. Take a break and come back then.</span>
-              </p>
-            )}
-            <button type="submit" className="mt-6 inline-flex items-center px-6 py-3 bg-yellow-500 text-black font-semibold rounded-xl hover:bg-yellow-400 transition-colors">
-              Start
-            </button>
-          </form>
-        )}
+      {step === 'start' && (
+        <form onSubmit={begin} className="nl-card p-5 sm:p-8 mt-6">
+          {notYet && (
+            <p className="nl-soft flex gap-3 items-start p-4 mb-6" role="status">
+              <Clock size={20} className="flex-none mt-0.5" />
+              <span>Not open yet. It opens for you at <b>{timeLabel(notYet)}</b>, {FINAL_WAIT_HOURS} hours after your quiz. Take a break and come back then.</span>
+            </p>
+          )}
+          <label htmlFor="final-name" className="nl-label">Full name</label>
+          <input id="final-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="e.g. Ada Okafor" className="nl-input" />
+          <label htmlFor="final-email" className="nl-label mt-5">Email you used for the quiz</label>
+          <input id="final-email" type="email" value={email} onChange={(e) => { setEmail(e.target.value); setNotYet(null); }} autoComplete="email" placeholder="you@example.com" className="nl-input" />
+          {startError && <p className="nl-errbox mt-4" role="alert">{startError}</p>}
+          <button type="submit" className="nl-btn mt-6 w-full sm:w-auto">Start <ArrowRight size={18} /></button>
+        </form>
+      )}
 
-        {step === 'form' && (
-          <div className="mt-8">
-            {SURVEY_QUESTIONS.map((q, i) => (
-              <div key={i} className={`mt-4 bg-surface border rounded-2xl p-5 ${missing.includes(i) ? 'border-red-500' : 'border-line'}`}>
-                <label htmlFor={`a${i}`} className="flex gap-3 font-medium text-lg leading-snug">
-                  <span className="flex-none w-8 h-8 rounded-full bg-yellow-500 text-black text-sm font-bold flex items-center justify-center">{i + 1}</span>
-                  <span>{q}</span>
-                </label>
-                <textarea id={`a${i}`} value={answers[i]} onChange={(e) => write(i, e.target.value)} rows={4}
-                  className="mt-4 w-full px-4 py-3 bg-black border border-line rounded-xl text-white placeholder-gray-600 focus:outline-none focus:border-yellow-500 resize-y" />
-              </div>
-            ))}
-
-            <fieldset className="mt-8 bg-surface border border-line rounded-2xl p-5">
-              <legend className="sr-only">How we may use your answers</legend>
-              <p className="font-medium text-lg">May we share your answers?</p>
-              <p className="text-gray-400 text-sm mt-1">We&apos;d love to use some of them on our website and social media, to show what students learned.</p>
-              <div className="mt-4 grid gap-2">
-                {SURVEY_CONSENT.map((c) => (
-                  <label key={c.value}
-                    className={`flex gap-3 items-center p-3 rounded-xl border cursor-pointer transition-colors ${consent === c.value ? 'border-yellow-500 bg-yellow-500/10' : 'border-line hover:border-gray-500'}`}>
-                    <input type="radio" name="consent" value={c.value} checked={consent === c.value} onChange={() => setConsent(c.value)} className="accent-yellow-500 w-4 h-4" />
-                    <span className="text-gray-200">{c.label}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <div className="mt-10">
-              {submitError && <p className="text-red-400 text-sm mb-4">{submitError}</p>}
-              <button onClick={submit} disabled={busy}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-yellow-500 text-black font-semibold rounded-xl hover:bg-yellow-400 transition-colors disabled:opacity-60">
-                {busy && <LoaderCircle size={18} className="animate-spin" />}
-                Send my answers
-              </button>
+      {step === 'form' && (
+        <div className="mt-6">
+          <div className="nl-sticky sticky top-16 z-10 -mx-4 sm:-mx-8 px-4 sm:px-8 py-3">
+            <div className="flex justify-between text-sm font-medium mb-2">
+              <span>{name.split(' ')[0]}&apos;s story</span>
+              <span className="nl-mute">{filled} of {SURVEY_QUESTIONS.length} answered</span>
             </div>
+            <div className="nl-bar"><i style={{ width: `${(filled / SURVEY_QUESTIONS.length) * 100}%` }} /></div>
           </div>
-        )}
+          {SURVEY_QUESTIONS.map((q, i) => (
+            <div key={i} className={`nl-card p-5 sm:p-6 mt-4 ${missing.includes(i) ? 'nl-bad-ring' : ''}`}>
+              <label htmlFor={`a${i}`} className="flex gap-3 font-semibold text-[17px] leading-snug">
+                <span className="flex-none nl-mute">{i + 1}.</span>
+                <span>{q}</span>
+              </label>
+              <textarea id={`a${i}`} value={answers[i]} onChange={(e) => write(i, e.target.value)} rows={4} className="nl-input mt-4" />
+            </div>
+          ))}
+          <fieldset className="nl-card p-5 sm:p-6 mt-4">
+            <legend className="sr-only">How we may use your answers</legend>
+            <p className="font-semibold text-[17px]">May we share your answers?</p>
+            <p className="nl-mute text-[15px] mt-1">We&apos;d love to use some on our website and social media, to show what students learned.</p>
+            <div className="mt-4 grid gap-2">
+              {SURVEY_CONSENT.map((c) => (
+                <label key={c.value} className={`nl-opt items-center ${consent === c.value ? 'on' : ''}`}>
+                  <input type="radio" name="consent" value={c.value} checked={consent === c.value} onChange={() => { setConsent(c.value); setConfirming(false); }} className="sr-only" />
+                  <span className="nl-dot" aria-hidden="true">{consent === c.value ? <Check size={14} /> : null}</span>
+                  <span>{c.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-        {step === 'done' && (
-          <div className="mt-10 bg-surface border border-line rounded-3xl p-8 sm:p-10 text-center">
-            <CheckCircle2 className="mx-auto text-yellow-500" size={48} />
-            <h2 className="text-2xl font-semibold mt-4">Thank you, {name.split(' ')[0]}!</h2>
-            <p className="text-gray-400 mt-3">That&apos;s the Bitcoin Diploma done. Results will be shared at graduation.</p>
-            <Link href="/grade" className="mt-6 inline-flex items-center px-5 py-3 border border-line text-white font-semibold rounded-xl hover:border-yellow-500 transition-colors">Back to the steps</Link>
-          </div>
-        )}
-      </section>
-    </div>
+          {submitError && <p className="nl-errbox mt-6" role="alert">{submitError}</p>}
+          {confirming ? (
+            <div className="nl-soft p-5 mt-6" role="status">
+              <p className="font-semibold">Send your answers?</p>
+              <p className="nl-text2 mt-1">You can&apos;t change them after this.</p>
+              <div className="mt-4 flex gap-3">
+                <button type="button" onClick={() => setConfirming(false)} className="nl-btn2">Keep editing</button>
+                <button type="button" onClick={submit} disabled={busy} className="nl-btn flex-1 sm:flex-none">
+                  {busy && <LoaderCircle size={18} className="animate-spin" />} Send
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" onClick={check} className="nl-btn mt-6 w-full sm:w-auto">Send my answers</button>
+          )}
+        </div>
+      )}
+
+      {step === 'done' && (
+        <div className="nl-card p-6 sm:p-8 mt-6">
+          <span className="nl-num now !w-12 !h-12"><Check size={24} /></span>
+          <h2 className="text-2xl sm:text-3xl mt-5">Thank you, {name.split(' ')[0]}!</h2>
+          <p className="nl-sub mt-2">That&apos;s the Bitcoin Diploma done. Results are shared at graduation.</p>
+          <Link href="/grade" className="nl-btn2 mt-6 w-full sm:w-auto">Back to the steps</Link>
+        </div>
+      )}
+    </section>
   );
 }

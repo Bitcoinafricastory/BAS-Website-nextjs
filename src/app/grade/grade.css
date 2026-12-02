@@ -1,0 +1,129 @@
+/* Bitcoin Diploma graduation pages in the BAS New Look: light page, white
+   rounded cards, yellow pill buttons, black hero panel, semi-bold type.
+   Dark mode follows the phone or computer setting and uses the live site's
+   dark colours. Everything is scoped to .nl so the rest of the site is
+   untouched. */
+.nl {
+  --nl-page: #fafafa;
+  --nl-card: #fff;
+  --nl-raise: #f3f4f6;
+  --nl-line: #e7e7e9;
+  --nl-line2: #d4d4d8;
+  --nl-ink: #111;
+  --nl-text2: #4b5563;
+  --nl-mute: #6b7280;
+  --nl-y: #fad604;
+  --nl-y-hover: #f0cd00;
+  --nl-on-y: #111;
+  --nl-soft: #fff8cc;
+  --nl-softb: #f5e27a;
+  --nl-hero: #111;
+  --nl-hero-text: #d4d4d8;
+  --nl-ok: #166534;
+  --nl-ok-bg: #ecfdf3;
+  --nl-bad: #b91c1c;
+  --nl-bad-bg: #fef2f2;
+  background: var(--nl-page);
+  color: var(--nl-ink);
+  min-height: 100vh;
+  line-height: 1.5;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  .nl {
+    --nl-page: #0a0a0a;
+    --nl-card: #18181b;
+    --nl-raise: #222226;
+    --nl-line: #2c2c31;
+    --nl-line2: #3f3f46;
+    --nl-ink: #ededed;
+    --nl-text2: #d1d5db;
+    --nl-mute: #9ca3af;
+    --nl-y: #eab308;
+    --nl-y-hover: #facc15;
+    --nl-soft: #231d07;
+    --nl-softb: #4a3d0c;
+    --nl-hero: #18181b;
+    --nl-hero-text: #d1d5db;
+    --nl-ok: #4ade80;
+    --nl-ok-bg: rgba(74, 222, 128, 0.12);
+    --nl-bad: #f87171;
+    --nl-bad-bg: rgba(248, 113, 113, 0.1);
+    color-scheme: dark;
+  }
+}
+.nl h1, .nl h2, .nl h3 { font-weight: 600; letter-spacing: -0.02em; text-wrap: pretty; }
+.nl b, .nl strong { font-weight: 600; }
+
+.nl-h1 { font-size: 30px; line-height: 1.12; letter-spacing: -0.03em; }
+@media (min-width: 768px) { .nl-h1 { font-size: 44px; line-height: 1.1; } }
+.nl-sub { color: var(--nl-mute); font-size: 16px; }
+.nl-mute { color: var(--nl-mute); }
+.nl-text2 { color: var(--nl-text2); }
+
+.nl-card { background: var(--nl-card); border: 1px solid var(--nl-line); border-radius: 16px; }
+.nl-soft { background: var(--nl-soft); border: 1px solid var(--nl-softb); border-radius: 16px; }
+.nl-hero { background: var(--nl-hero); color: #fff; border-radius: 24px; }
+.nl-hero .nl-sub { color: var(--nl-hero-text); }
+@media (prefers-color-scheme: dark) { .nl-hero { border: 1px solid var(--nl-line); } }
+
+.nl-btn, .nl-btn2 {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 50px; padding: 0 24px; border-radius: 999px;
+  font-weight: 600; font-size: 15px; white-space: nowrap; cursor: pointer;
+  transition: background-color .15s, border-color .15s;
+}
+.nl-btn svg, .nl-btn2 svg, .nl-link svg { flex: none; }
+.nl-btn { background: var(--nl-y); color: var(--nl-on-y); border: 0; }
+.nl-btn:hover { background: var(--nl-y-hover); }
+.nl-btn:disabled { opacity: .6; cursor: default; }
+.nl-btn2 { background: var(--nl-card); color: var(--nl-ink); border: 1px solid var(--nl-line2); }
+.nl-btn2:hover { border-color: var(--nl-ink); }
+.nl-hero .nl-btn2 { background: transparent; color: #fff; border-color: rgba(255,255,255,.3); }
+.nl-sm { min-height: 44px; padding: 0 14px; font-size: 14px; }
+.nl-more[open] .nl-chev { transform: rotate(180deg); }
+.nl-chev { transition: transform .15s; }
+.nl-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; font-weight: 500; color: var(--nl-mute); }
+.nl-link:hover { color: var(--nl-ink); }
+.nl :focus-visible { outline: 3px solid var(--nl-y); outline-offset: 2px; }
+
+.nl-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.nl-input {
+  width: 100%; min-height: 50px; padding: 12px 16px; border-radius: 12px;
+  border: 1px solid var(--nl-line2); background: var(--nl-card); color: var(--nl-ink);
+  font: 500 16px var(--font-montserrat), sans-serif;
+}
+.nl-input::placeholder { color: var(--nl-mute); opacity: .8; }
+.nl-input:focus { outline: none; border-color: var(--nl-ink); box-shadow: 0 0 0 3px var(--nl-soft); }
+textarea.nl-input { min-height: 132px; resize: vertical; line-height: 1.5; }
+
+/* Answer choices and other radio rows */
+.nl-opt {
+  display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 12px;
+  border: 1px solid var(--nl-line); background: var(--nl-card); cursor: pointer; transition: border-color .15s, background-color .15s;
+}
+.nl-opt:hover { border-color: var(--nl-line2); }
+.nl-opt.on { border-color: var(--nl-y); background: var(--nl-soft); }
+.nl-dot {
+  flex: none; width: 26px; height: 26px; border-radius: 999px; border: 1px solid var(--nl-line2);
+  display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--nl-mute);
+}
+.nl-opt.on .nl-dot { background: var(--nl-y); border-color: var(--nl-y); color: var(--nl-on-y); }
+.nl-opt input:focus-visible + .nl-dot { outline: 3px solid var(--nl-y); outline-offset: 2px; }
+
+.nl-num {
+  flex: none; width: 32px; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 600; background: var(--nl-raise); color: var(--nl-ink);
+}
+.nl-num.now { background: var(--nl-y); color: var(--nl-on-y); }
+.nl-num.done { background: var(--nl-ink); color: var(--nl-page); }
+
+.nl-err { color: var(--nl-bad); }
+.nl-errbox { background: var(--nl-bad-bg); color: var(--nl-bad); border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+.nl-okbox { background: var(--nl-ok-bg); color: var(--nl-ok); border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+.nl-bad-ring { border-color: var(--nl-bad) !important; }
+
+.nl-bar { height: 6px; background: var(--nl-raise); border-radius: 999px; overflow: hidden; }
+.nl-bar > i { display: block; height: 100%; background: var(--nl-y); border-radius: 999px; transition: width .2s; }
+.nl-sticky { background: color-mix(in srgb, var(--nl-page) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--nl-line); }
+.nl-divide > * + * { border-top: 1px solid var(--nl-line); }
