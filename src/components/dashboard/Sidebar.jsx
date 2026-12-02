@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, Newspaper, FileText, Calendar, Inbox, Globe,
   BookOpen, GraduationCap, Video, PlayCircle, Library, Heart, Users,
-  Mail, Home, LogOut, X, Mic, HelpCircle, Image as ImageIcon, ShieldCheck, History,
+  Mail, Home, LogOut, X, Mic, HelpCircle, Image as ImageIcon, ShieldCheck, History, ClipboardCheck,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useAccess } from '@/context/AccessContext';
@@ -56,6 +56,7 @@ const navGroups = [
       { name: 'X Testimonials', path: '/dashboard/testimonials', icon: Heart },
       { name: 'Education Testimonials', path: '/dashboard/edu-testimonials', icon: Users },
       { name: 'Newsletter', path: '/dashboard/newsletter', icon: Mail },
+      { name: 'Assessment Results', path: '/dashboard/assessments', icon: ClipboardCheck },
     ],
   },
   {

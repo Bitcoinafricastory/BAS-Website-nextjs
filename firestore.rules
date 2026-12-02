@@ -20,6 +20,7 @@ service cloud.firestore {
     function isPrivate(collection) {
       return collection in [
         'newsletterSubscribers',
+        'assessmentResults',
         'submitted_stories',
         'submittedEvents',
         'submittedEntities',
@@ -90,6 +91,26 @@ service cloud.firestore {
         && email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
         && request.resource.data.keys().hasOnly(['email', 'country', 'source', 'subscribedAt'])
         && request.resource.data.subscribedAt == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Bitcoin Diploma assessment (/grade). Document ID = "<cohort>__<email>",
+    // so each email submits once per cohort: create only, strict shape, and a
+    // second attempt is an update, which is denied. Only the owner reads.
+    match /assessmentResults/{id} {
+      allow create: if id == request.resource.data.cohort + '__' + request.resource.data.email
+        && request.resource.data.keys().hasOnly(['cohort', 'name', 'email', 'answers', 'submittedAt'])
+        && request.resource.data.cohort is string
+        && request.resource.data.cohort.matches('^cohort-[0-9]+$')
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.answers is string
+        && request.resource.data.answers.matches('^[0-3]{30}$')
+        && request.resource.data.submittedAt == request.time;
       allow read, update, delete: if isAdmin();
     }
 
