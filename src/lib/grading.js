@@ -2,7 +2,7 @@
 // on /grade and used by Dashboard > Certificates. The certificate is still the
 // owner's decision; the total only helps.
 
-export const PASS_MARK = 50;
+export const PASS_MARK = 60;
 export const GRADUATION = 'Monday 7 December';
 
 export const POINTS = [
