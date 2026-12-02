@@ -1,7 +1,7 @@
 import { getAllNews } from '@/lib/news';
 import { getAllEvents } from '@/lib/events';
 import { getActiveAuthors } from '@/lib/authors';
-import { getEntities, isThinProfile, countArticleCoverage } from '@/lib/entities';
+import { getEntities, belongsInSitemap, countArticleCoverage } from '@/lib/entities';
 import { getAllEducationPrograms, getAllOtherPrograms } from '@/lib/education';
 import { PILLARS } from '@/lib/pillars';
 import { listableCategorySlugs } from '@/lib/resources-data';
@@ -112,8 +112,9 @@ export default async function sitemap() {
     const entities = await getEntities();
     entityEntries = entities
       .filter((e) => e.slug)
-      // Thin profiles are noindex until filled in (see isThinProfile).
-      .filter((e) => !isThinProfile(e, countArticleCoverage(e, posts)))
+      // Only substantial profiles; see belongsInSitemap. Thin ones are also
+      // noindex until filled in (see isThinProfile).
+      .filter((e) => belongsInSitemap(e, countArticleCoverage(e, posts)))
       .map((e) => ({
         url: `${base}/directory/${encodeURIComponent(e.slug)}`,
         lastModified: lastEdited(e),
