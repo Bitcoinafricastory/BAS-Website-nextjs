@@ -1,8 +1,9 @@
 'use client';
 
-// Bitcoin Diploma certificates: approve students, then Issue. Approving is the
-// owner's call (attendance isn't recorded on the site yet), so the score and
-// part 2 are shown only to help decide. Nothing is downloadable until Issue.
+// Bitcoin Diploma certificates. The owner enters attendance and registration,
+// the page adds up the points (src/lib/grading.js), the owner approves, then
+// Issue. The total only helps: approving is the owner's call. Nothing is
+// downloadable until Issue.
 
 import { useEffect, useMemo, useState } from 'react';
 import { db } from '@/lib/firebase';
@@ -11,6 +12,7 @@ import { Award, CheckCircle2, Download, LoaderCircle, Search } from 'lucide-reac
 import { ASSESSMENT_COHORT, ASSESSMENT_COLLECTION } from '@/lib/assessment';
 import { scoreAssessment } from '@/lib/assessment-key';
 import { SURVEY_COLLECTION } from '@/lib/final-survey';
+import { PASS_MARK, TOTAL_POINTS, gradeStudent } from '@/lib/grading';
 import {
   CERT_APPROVALS,
   CERT_LOOKUP,
@@ -42,6 +44,8 @@ export default function CertificatesPage() {
   const [search, setSearch] = useState('');
   const [names, setNames] = useState({});
   const [nextInput, setNextInput] = useState('');
+  const [classesInput, setClassesInput] = useState('');
+  const [attendedInput, setAttendedInput] = useState({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -53,23 +57,34 @@ export default function CertificatesPage() {
 
   const loading = !results || !surveys || !approvals || !issued || !settings;
   const nextNumber = Number(settings?.nextNumber) || DEFAULT_NEXT_NUMBER;
+  const classesHeld = Number(settings?.classesHeld) || 0;
 
   const rows = useMemo(() => {
     if (loading) return [];
     return Object.entries(results)
       .filter(([, r]) => r.cohort === ASSESSMENT_COHORT)
-      .map(([id, r]) => ({
-        id,
-        email: r.email,
-        studentName: r.name,
-        score: scoreAssessment(r.answers || ''),
-        partTwo: Boolean(surveys[id]),
-        approved: approvals[id]?.approved === true,
-        printedName: approvals[id]?.name || r.name,
-        issued: issued[id] || null,
-      }))
-      .sort((a, b) => b.score.total - a.score.total || a.studentName.localeCompare(b.studentName));
-  }, [loading, results, surveys, approvals, issued]);
+      .map(([id, r]) => {
+        const a = approvals[id] || {};
+        const score = scoreAssessment(r.answers || '');
+        const registered = a.registered !== false; // everyone who took the quiz, unless you untick it
+        const attended = Number(a.attended) || 0;
+        const partTwo = Boolean(surveys[id]);
+        return {
+          id,
+          email: r.email,
+          studentName: r.name,
+          score,
+          partTwo,
+          registered,
+          attended,
+          grade: gradeStudent({ attended, classesHeld, quizCorrect: score.total, quizOf: score.of, registered, storyDone: partTwo }),
+          approved: a.approved === true,
+          printedName: a.name || r.name,
+          issued: issued[id] || null,
+        };
+      })
+      .sort((a, b) => b.grade.total - a.grade.total || a.studentName.localeCompare(b.studentName));
+  }, [loading, results, surveys, approvals, issued, classesHeld]);
 
   const shown = useMemo(() => {
     const s = search.trim().toLowerCase();
@@ -82,6 +97,8 @@ export default function CertificatesPage() {
     setDoc(doc(db, CERT_APPROVALS, row.id), {
       approved: row.approved,
       name: row.printedName,
+      registered: row.registered,
+      attended: row.attended,
       updatedAt: serverTimestamp(),
       ...patch,
     }, { merge: true }).catch((err) => { console.error(err); setMessage("Couldn't save that change. Try again."); });
@@ -89,6 +106,30 @@ export default function CertificatesPage() {
   const saveName = (row) => {
     const name = (names[row.id] ?? row.printedName).trim();
     if (name.length >= 2 && name !== row.printedName) setApproval(row, { name });
+  };
+
+  const saveAttended = (row) => {
+    const raw = attendedInput[row.id];
+    if (raw === undefined) return;
+    const n = Math.max(0, Math.min(Number(raw) || 0, classesHeld || 99));
+    setAttendedInput((p) => { const next = { ...p }; delete next[row.id]; return next; });
+    if (n !== row.attended) setApproval(row, { attended: n });
+  };
+
+  const saveClassesHeld = async () => {
+    const n = Number(classesInput);
+    if (!Number.isInteger(n) || n < 1) return setMessage('Classes held must be a whole number, e.g. 8.');
+    await setDoc(doc(db, CERT_SETTINGS, ASSESSMENT_COHORT), { classesHeld: n }, { merge: true });
+    setClassesInput('');
+    setMessage(`Attendance is now out of ${n} classes.`);
+  };
+
+  const passedNotApproved = rows.filter((r) => r.grade.passed && !r.approved && !r.issued);
+  const approvePassed = async () => {
+    if (!passedNotApproved.length) return;
+    if (!window.confirm(`Approve the ${passedNotApproved.length} student${passedNotApproved.length > 1 ? 's' : ''} with ${PASS_MARK} points or more? You can untick anyone afterwards.`)) return;
+    await Promise.all(passedNotApproved.map((r) => setApproval(r, { approved: true })));
+    setMessage(`Approved ${passedNotApproved.length}. Nothing is issued until you press Issue certificates.`);
   };
 
   const saveNextNumber = async () => {
@@ -159,7 +200,17 @@ export default function CertificatesPage() {
       </div>
 
       <div className="bg-[#0A0A0A] border border-gray-800 rounded-2xl p-4 mb-6 text-sm text-gray-300 space-y-3">
-        <p>Approve the students who earned a certificate, then press <span className="text-white font-medium">Issue certificates</span>. Until then, nobody can download one. You can approve and issue more later.</p>
+        <p>
+          Points: attendance 50, quiz 30, registration 10, your story 10. Pass mark {PASS_MARK} of {TOTAL_POINTS}.
+          Enter each student&apos;s classes attended, approve who earned a certificate, then press <span className="text-white font-medium">Issue certificates</span>.
+          Until then, nobody can download one.
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <span>Classes held: <span className={`font-semibold ${classesHeld ? 'text-white' : 'text-red-400'}`}>{classesHeld || 'not set'}</span></span>
+          <input value={classesInput} onChange={(e) => setClassesInput(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder="e.g. 8"
+            className="w-24 px-3 py-1.5 bg-black border border-gray-800 rounded-lg text-white placeholder-gray-600 focus:outline-none focus:border-yellow-500" />
+          <button onClick={saveClassesHeld} disabled={!classesInput} className="px-3 py-1.5 border border-gray-700 rounded-lg hover:border-yellow-500 disabled:opacity-50">Save</button>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <span>Next number: <span className="text-white font-semibold">{formatNumber(nextNumber)}</span></span>
           <input value={nextInput} onChange={(e) => setNextInput(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder="Change, e.g. 75"
@@ -169,6 +220,12 @@ export default function CertificatesPage() {
       </div>
 
       {message && <p className="text-yellow-500 text-sm mb-4">{message}</p>}
+
+      {passedNotApproved.length > 0 && (
+        <button onClick={approvePassed} className="mb-4 inline-flex items-center gap-2 px-4 py-2 border border-gray-700 rounded-lg text-sm hover:border-yellow-500">
+          <CheckCircle2 size={16} /> Approve everyone who passed ({passedNotApproved.length})
+        </button>
+      )}
 
       <div className="relative mb-6">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
@@ -187,8 +244,11 @@ export default function CertificatesPage() {
               <tr className="text-left text-gray-400 border-b border-gray-800">
                 <th className="p-4 font-medium">Approve</th>
                 <th className="p-4 font-medium">Name on certificate</th>
-                <th className="p-4 font-medium">Score</th>
-                <th className="p-4 font-medium">Part 2</th>
+                <th className="p-4 font-medium whitespace-nowrap">Attended</th>
+                <th className="p-4 font-medium whitespace-nowrap">Registered</th>
+                <th className="p-4 font-medium whitespace-nowrap">Quiz /30</th>
+                <th className="p-4 font-medium whitespace-nowrap">Story /10</th>
+                <th className="p-4 font-medium whitespace-nowrap">Total /{TOTAL_POINTS}</th>
                 <th className="p-4 font-medium">Certificate</th>
               </tr>
             </thead>
@@ -209,8 +269,24 @@ export default function CertificatesPage() {
                     )}
                     <p className="text-xs text-gray-500 mt-1">{r.email}</p>
                   </td>
-                  <td className="p-4 font-semibold text-yellow-500 whitespace-nowrap">{r.score.total}/{r.score.of}</td>
-                  <td className="p-4">{r.partTwo ? <CheckCircle2 size={18} className="text-green-400" aria-label="Sent" /> : <span className="text-gray-600">Not yet</span>}</td>
+                  <td className="p-4 whitespace-nowrap">
+                    <input value={attendedInput[r.id] ?? String(r.attended)} disabled={Boolean(r.issued)} inputMode="numeric"
+                      onChange={(e) => setAttendedInput((p) => ({ ...p, [r.id]: e.target.value.replace(/\D/g, '').slice(0, 2) }))}
+                      onBlur={() => saveAttended(r)} aria-label={`Classes ${r.studentName} attended`}
+                      className="w-14 px-2 py-1.5 bg-black border border-gray-800 rounded-lg text-white text-center focus:outline-none focus:border-yellow-500" />
+                    <span className="text-gray-500"> / {classesHeld || '?'}</span>
+                    <span className="block text-xs text-gray-500 mt-1">{r.grade.parts.attendance} pts</span>
+                  </td>
+                  <td className="p-4">
+                    <input type="checkbox" checked={r.registered} disabled={Boolean(r.issued)} aria-label={`${r.studentName} registered`}
+                      onChange={(e) => setApproval(r, { registered: e.target.checked })} className="w-5 h-5 accent-yellow-500" />
+                  </td>
+                  <td className="p-4 text-gray-200">{r.grade.parts.quiz}</td>
+                  <td className="p-4 text-gray-200">{r.grade.parts.story}</td>
+                  <td className="p-4 whitespace-nowrap">
+                    <span className={`font-semibold ${r.grade.passed ? 'text-green-400' : 'text-yellow-500'}`}>{r.grade.total}</span>
+                    <span className="block text-xs text-gray-500 mt-1">{r.grade.passed ? 'Passed' : `Needs ${PASS_MARK}`}</span>
+                  </td>
                   <td className="p-4 whitespace-nowrap">
                     {r.issued ? <span className="text-green-400 font-medium">{r.issued.number}</span> : <span className="text-gray-500">{r.approved ? 'Ready to issue' : '—'}</span>}
                     <button onClick={() => preview(r)} className="ml-3 inline-flex items-center gap-1 text-gray-300 hover:text-yellow-500" title="Download to check">
