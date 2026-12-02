@@ -66,132 +66,91 @@ export default async function HomePage() {
   const categoriesToShow = Object.keys(groupedPosts);
 
   return (
-    <div className="pt-16">
+    <div className="nl pt-16">
 
       {/* Real article count so the stat can't go stale. */}
       <Hero storyCount={posts.length} />
 
       <Mission />
 
-      <section className="py-20 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-12">
-            <div>
-              <h2 className="text-4xl md:text-5xl font-semibold mb-4">
-                From Our News and <span className="text-yellow-500">Stories</span>
-              </h2>
-              <p className="text-xl text-gray-400">Latest insights on the Bitcoin movement and adoption in Africa</p>
-            </div>
-            <Link href="/news" className="hidden md:inline-flex items-center text-yellow-500 font-medium hover:text-yellow-400 transition-colors duration-200">
-              View All Posts →
-            </Link>
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+          <div>
+            <h2 className="nl-h2">From our news and stories</h2>
+            <p className="nl-sub mt-2">Latest insights on the Bitcoin movement and adoption in Africa</p>
           </div>
-
-          {categoriesToShow.map((cat) => {
-            const catPosts = (groupedPosts[cat] || []).slice(0, 5); // 1 lead + up to 4 side stories
-            if (catPosts.length === 0) return null;
-            return (
-              <div key={cat} className="mb-16">
-                <h3 className="text-2xl md:text-3xl font-semibold mb-8">{cat}</h3>
-                <MagazinePostsGrid posts={catPosts} />
-              </div>
-            );
-          })}
-
-          <div className="text-center mt-8 md:hidden">
-            <Link href="/news" className="inline-flex items-center text-yellow-500 font-medium hover:text-yellow-400 transition-colors duration-200">
-              View All Posts →
-            </Link>
-          </div>
+          <Link href="/news" className="nl-btn2 hidden md:inline-flex">View all posts</Link>
         </div>
+
+        {categoriesToShow.map((cat) => {
+          const catPosts = (groupedPosts[cat] || []).slice(0, 5); // 1 lead + up to 4 side stories
+          if (catPosts.length === 0) return null;
+          return (
+            <div key={cat} className="mb-12 sm:mb-14">
+              <div className="flex items-center justify-between gap-4 mb-4">
+                <h3 className="text-xl sm:text-2xl">{cat}</h3>
+                {cat !== 'Uncategorized' && (
+                  <Link href={`/news/category/${cat.toLowerCase()}`} className="nl-link !min-h-0 text-sm">More in {cat}</Link>
+                )}
+              </div>
+              <MagazinePostsGrid posts={catPosts} />
+            </div>
+          );
+        })}
+
+        <Link href="/news" className="nl-btn2 w-full md:hidden">View all posts</Link>
       </section>
 
-      <section className="py-20 px-6 bg-gradient-to-b from-gray-900/30 to-transparent">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-semibold mb-4">
-              Success <span className="text-yellow-500">Stories</span>
-            </h2>
-            <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-              Hear from learners who transformed their financial futures with Bitcoin
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
+        <div className="mb-8">
+          <h2 className="nl-h2">Success stories</h2>
+          <p className="nl-sub mt-2">Hear from learners who transformed their financial futures with Bitcoin</p>
+        </div>
+        <TestimonialCarousel testimonials={testimonials} />
+      </section>
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-16 sm:pb-24">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+          <div>
+            <h2 className="nl-h2">Featured in the directory</h2>
+            <p className="nl-sub mt-2 max-w-xl">
+              Communities, companies, projects, and people building Bitcoin across Africa, verified
+              by our reporters, not scraped from a database.
             </p>
           </div>
-
-          <TestimonialCarousel testimonials={testimonials} />
+          <Link href="/directory" className="nl-btn2 hidden md:inline-flex">View full directory</Link>
         </div>
-      </section>
 
-      <section className="py-20 px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex items-end justify-between mb-8">
-            <div>
-              <h2 className="text-2xl md:text-3xl font-semibold text-white">Featured in the Directory</h2>
-              <p className="text-sm text-gray-400 mt-2 max-w-xl">
-                Communities, companies, projects, and people building Bitcoin across Africa — verified
-                by our reporters, not scraped from a database.
-              </p>
+        {featuredEntities.length === 0 ? (
+          <p className="nl-card p-10 text-center nl-mute">No entities available yet.</p>
+        ) : (
+          <>
+            {/* Phones: a swipeable row so every featured entry is reachable. */}
+            <div className="flex sm:hidden gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-4 px-4 -mx-4 pb-2 mb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {featuredEntities.map((entity) => (
+                <Link key={entity.id} href={`/directory/${entity.slug}`} title={entity.name} className="snap-start shrink-0 w-28 flex flex-col items-center gap-2">
+                  <span className="nl-card nl-hover relative w-full aspect-square overflow-hidden">
+                    {entity.logo && <Image src={entity.logo} alt={entity.name} fill sizes="112px" className="object-contain p-4" />}
+                  </span>
+                  <span className="text-sm text-center truncate w-full">{entity.name}</span>
+                </Link>
+              ))}
             </div>
-            <Link href="/directory" className="hidden md:inline-flex items-center text-sm text-yellow-500 font-medium hover:text-yellow-400 transition-colors flex-shrink-0">
-              View Full Directory →
-            </Link>
-          </div>
 
-          {featuredEntities.length === 0 ? (
-            <div className="text-center py-12 bg-surface border border-line rounded-xl">
-              <p className="text-gray-400">No entities available yet.</p>
+            <div className="hidden sm:grid sm:grid-cols-4 lg:grid-cols-6 gap-4">
+              {featuredEntities.map((entity) => (
+                <Link key={entity.id} href={`/directory/${entity.slug}`} title={entity.name} className="flex flex-col items-center gap-3">
+                  <span className="nl-card nl-hover relative w-full aspect-square overflow-hidden">
+                    {entity.logo && <Image src={entity.logo} alt={entity.name} fill sizes="(min-width: 1024px) 200px, 25vw" className="object-contain p-5" />}
+                  </span>
+                  <span className="text-sm font-medium text-center truncate w-full">{entity.name}</span>
+                </Link>
+              ))}
             </div>
-          ) : (
-            <>
-              {/* Mobile/tablet: horizontal snap carousel so all featured
-                  entries are reachable, not just the first two. */}
-              <div className="flex sm:hidden gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-6 px-6 -mx-6 pb-2 mb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {featuredEntities.map((entity) => (
-                  <Link
-                    key={entity.id}
-                    href={`/directory/${entity.slug}`}
-                    title={entity.name}
-                    className="snap-start shrink-0 w-28 flex flex-col items-center gap-2.5 group"
-                  >
-                    <div className="relative w-full aspect-square bg-surface border border-line rounded-xl overflow-hidden group-hover:border-yellow-500/50 transition-colors">
-                      {entity.logo && (
-                        <Image src={entity.logo} alt={entity.name} fill sizes="112px" className="object-contain p-4" />
-                      )}
-                    </div>
-                    <p className="text-xs text-gray-400 text-center truncate w-full group-hover:text-gray-300 transition-colors">{entity.name}</p>
-                  </Link>
-                ))}
-              </div>
+          </>
+        )}
 
-              {/* Desktop/tablet: static grid */}
-              <div className="hidden sm:grid sm:grid-cols-4 lg:grid-cols-6 gap-6 mb-8">
-                {featuredEntities.map((entity) => (
-                  <Link
-                    key={entity.id}
-                    href={`/directory/${entity.slug}`}
-                    title={entity.name}
-                    className="flex flex-col items-center gap-3 group"
-                  >
-                    <div className="relative w-full aspect-square bg-surface border border-line rounded-xl overflow-hidden group-hover:border-yellow-500/50 transition-colors">
-                      {entity.logo && (
-                        <Image src={entity.logo} alt={entity.name} fill sizes="(min-width: 1024px) 200px, 25vw" className="object-contain p-5" />
-                      )}
-                    </div>
-                    <p className="text-sm text-gray-400 text-center truncate w-full group-hover:text-gray-300 transition-colors">{entity.name}</p>
-                  </Link>
-                ))}
-              </div>
-            </>
-          )}
-
-          <div className="text-center md:hidden">
-            <Link
-              href="/directory"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-yellow-500 hover:text-yellow-400 transition-colors"
-            >
-              View Full Directory →
-            </Link>
-          </div>
-        </div>
+        <Link href="/directory" className="nl-btn2 w-full md:hidden">View full directory</Link>
       </section>
     </div>
   );

@@ -1,8 +1,10 @@
-/* Bitcoin Diploma graduation pages in the BAS New Look: light page, white
+/* BAS New Look, page by page (graduation pages, home): light page, white
    rounded cards, yellow pill buttons, black hero panel, semi-bold type.
    Dark mode follows the phone or computer setting and uses the live site's
    dark colours. Everything is scoped to .nl so the rest of the site is
    untouched. */
+/* In the components layer so Tailwind utilities (hidden, w-full, ...) can override these. */
+@layer components {
 .nl {
   --nl-page: #fafafa;
   --nl-card: #fff;
@@ -127,3 +129,17 @@ textarea.nl-input { min-height: 132px; resize: vertical; line-height: 1.5; }
 .nl-bar > i { display: block; height: 100%; background: var(--nl-y); border-radius: 999px; transition: width .2s; }
 .nl-sticky { background: color-mix(in srgb, var(--nl-page) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--nl-line); }
 .nl-divide > * + * { border-top: 1px solid var(--nl-line); }
+
+/* Shared pieces for content pages */
+.nl-h2 { font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; }
+@media (min-width: 768px) { .nl-h2 { font-size: 32px; } }
+.nl-ico { width: 44px; height: 44px; border-radius: 12px; background: var(--nl-soft); color: var(--nl-ink); display: flex; align-items: center; justify-content: center; flex: none; }
+@media (prefers-color-scheme: dark) { .nl-ico { color: var(--nl-y); } }
+.nl-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--nl-mute); }
+.nl-hover { transition: border-color .15s, transform .15s; }
+.nl-hover:hover { border-color: var(--nl-line2); }
+.nl-hover:hover .nl-title { text-decoration: underline; text-decoration-color: var(--nl-y); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.nl-round { width: 44px; height: 44px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--nl-line2); background: var(--nl-card); color: var(--nl-ink); }
+.nl-round:hover { border-color: var(--nl-ink); }
+.nl-img { background: var(--nl-raise); }
+}

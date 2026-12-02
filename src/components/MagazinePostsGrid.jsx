@@ -1,87 +1,53 @@
 import Link from 'next/link';
 import Image from 'next/image';
 
-// Editorial "magazine" layout for the homepage: one large lead story plus a
-// stacked list of smaller headline+thumbnail rows, in the spirit of a
-// print/digital magazine front section rather than a uniform card grid.
-// Used only on the homepage — /news and other listings keep PostsGrid.
+// Homepage category block in the BAS New Look: one lead story card plus a
+// card of smaller headline rows. Used only on the homepage; /news and other
+// listings keep PostsGrid.
+const formatDate = (d) =>
+  d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+
 export default function MagazinePostsGrid({ posts = [] }) {
   if (!posts.length) return null;
   const [featured, ...rest] = posts;
 
-  const formatDate = (d) =>
-    d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
-
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 lg:items-start">
-      {/* Lead story */}
-      <Link
-        href={`/news/${featured.slug || featured.id}`}
-        className="lg:col-span-3 group block bg-surface border border-line overflow-hidden hover:border-yellow-500/50 transition-colors duration-300"
-      >
-        <div className="relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[2/1] overflow-hidden bg-gray-800">
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-4 lg:gap-6 items-start">
+      <Link href={`/news/${featured.slug || featured.id}`} className="nl-card nl-hover overflow-hidden flex flex-col">
+        <div className="relative aspect-[16/9] nl-img">
           {featured.image && (
-            <Image
-              src={featured.image}
-              alt={featured.title}
-              fill
-              sizes="(min-width: 1024px) 60vw, 100vw"
-              className="object-cover group-hover:scale-105 transition-transform duration-500"
-            />
+            <Image src={featured.image} alt={featured.title} fill sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
         </div>
-        <div className="p-6 sm:p-7 lg:p-5">
-          <span className="text-[11px] font-medium text-yellow-500 uppercase tracking-widest">{featured.category}</span>
-          <h3 className="text-2xl sm:text-3xl lg:text-[22px] font-semibold leading-snug mt-2.5 mb-3 lg:mt-2 lg:mb-2 group-hover:text-yellow-500 transition-colors">
-            {featured.title}
-          </h3>
-          {featured.excerpt && (
-            <p className="text-gray-400 text-sm sm:text-[15px] lg:text-sm leading-relaxed mb-4 lg:mb-3 line-clamp-2">{featured.excerpt}</p>
-          )}
-          <div className="flex items-center gap-3 text-xs text-gray-400">
+        <div className="p-5 sm:p-7">
+          <h4 className="nl-title text-xl sm:text-2xl font-semibold leading-snug">{featured.title}</h4>
+          {featured.excerpt && <p className="nl-text2 text-[15px] leading-relaxed mt-2 line-clamp-2">{featured.excerpt}</p>}
+          <p className="nl-meta mt-3">
             <span>{formatDate(featured.date)}</span>
-            {featured.readTime && (
-              <>
-                <span className="w-1 h-1 rounded-full bg-gray-600" />
-                <span>{featured.readTime}</span>
-              </>
-            )}
-          </div>
+            {featured.readTime && <span>{featured.readTime}</span>}
+          </p>
         </div>
       </Link>
 
-      {/* Secondary headlines — thumbnail + text rows, stacked from the top.
-          Phones and tablets keep the original two rows at the original size;
-          the bigger thumbnails and the 3rd/4th stories are desktop (lg) only. */}
-      <div className="lg:col-span-2 flex flex-col divide-y divide-line lg:border-l lg:border-line lg:pl-8">
-        {rest.map((post, i) => (
-          <Link
-            key={post.id}
-            href={`/news/${post.slug || post.id}`}
-            className={`group gap-4 items-start py-4 first:pt-0 last:pb-0 ${i >= 2 ? 'hidden lg:flex' : 'flex'} ${i === 1 ? 'max-lg:pb-0 max-lg:border-b-0' : ''}`}
-          >
-            <div className="relative w-20 h-20 sm:w-24 sm:h-24 lg:w-40 lg:h-28 flex-shrink-0 overflow-hidden bg-gray-800">
-              {post.image && (
-                <Image
-                  src={post.image}
-                  alt={post.title}
-                  fill
-                  sizes="(min-width: 1024px) 160px, 96px"
-                  className="object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-              )}
-            </div>
-            <div className="min-w-0">
-              <span className="text-[10px] font-medium text-yellow-500 uppercase tracking-widest">{post.category}</span>
-              <h4 className="font-medium text-[15px] lg:text-base leading-snug mt-1.5 lg:mt-1 line-clamp-3 group-hover:text-yellow-500 transition-colors">
-                {post.title}
-              </h4>
-              <span className="text-xs text-gray-400 mt-1.5 lg:mt-1 block">{formatDate(post.date)}</span>
-            </div>
-          </Link>
-        ))}
-      </div>
+      {rest.length > 0 && (
+        <div className="nl-card nl-divide px-4 sm:px-6">
+          {rest.map((post, i) => (
+            <Link
+              key={post.id}
+              href={`/news/${post.slug || post.id}`}
+              className={`group gap-4 items-center py-4 ${i >= 2 ? 'hidden lg:flex' : 'flex'}`}
+            >
+              <div className="relative w-24 h-[72px] sm:w-28 sm:h-20 flex-none rounded-[10px] overflow-hidden nl-img">
+                {post.image && <Image src={post.image} alt={post.title} fill sizes="112px" className="object-cover" />}
+              </div>
+              <div className="min-w-0">
+                <h4 className="font-semibold text-[15px] sm:text-base leading-snug line-clamp-3 group-hover:underline decoration-[var(--nl-y)] decoration-2 underline-offset-[3px]">{post.title}</h4>
+                <span className="nl-meta mt-1">{formatDate(post.date)}</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
