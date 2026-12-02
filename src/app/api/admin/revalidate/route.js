@@ -1,8 +1,9 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { submitToIndexNow } from '@/lib/indexnow';
 import { SITE_URL } from '@/lib/schema';
 import { getDashboardAccess } from '@/lib/admin-auth';
+import { announceFeedUpdate } from '@/lib/websub';
 
 // Every public page sets `revalidate = 300`, so a newly published or edited
 // article can take up to five minutes to show up on the homepage, /news, the
@@ -32,8 +33,13 @@ export async function POST(request) {
 
   // Pages that list articles, plus the article's own page. The layout purge
   // covers the footer's popular-posts list, which renders on every route.
-  const paths = ['/', '/news', '/search', '/sitemap.xml'];
+  // The feeds and sitemaps are how crawlers find a new story, so refresh them
+  // too instead of leaving them up to five minutes behind.
+  const paths = ['/', '/news', '/search', '/sitemap.xml', '/news-sitemap.xml', '/rss.xml'];
   if (slug) paths.push(`/news/${slug}`);
+  // The article's category page lists it as well.
+  const category = typeof body.category === 'string' ? body.category.trim().toLowerCase() : '';
+  if (/^[a-z0-9-]{1,40}$/.test(category)) paths.push(`/news/category/${category}`);
 
   const revalidated = [];
   for (const path of paths) {
@@ -63,6 +69,9 @@ export async function POST(request) {
       `${SITE_URL}/news`,
     ]);
     if (indexNow.error || indexNow.status >= 400) console.warn('IndexNow submission failed:', indexNow);
+    // Google doesn't read IndexNow; tell it (and other feed readers) through
+    // the RSS feed's WebSub hub instead. Runs after the response is sent.
+    after(announceFeedUpdate);
   }
 
   return NextResponse.json({ revalidated, indexNow });

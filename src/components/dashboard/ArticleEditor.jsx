@@ -71,10 +71,21 @@ function loadInitialForm(editingPost) {
     const saved = typeof window !== 'undefined' ? localStorage.getItem(AUTOSAVE_KEY) : null;
     if (saved) {
       const parsed = JSON.parse(saved);
-      if (parsed && parsed.title) return { ...emptyForm, ...parsed };
+      if (parsed && parsed.title) return { ...emptyForm, date: todayLocal(), ...parsed };
     }
   } catch {}
-  return emptyForm;
+  return { ...emptyForm, date: todayLocal() };
+}
+
+// Today's date in the writer's own time zone, worked out when the form opens.
+// emptyForm.date is fixed when the dashboard first loads and is a UTC day, so
+// a tab left open overnight, or a story started before midnight UTC, gave new
+// articles yesterday's date (9 live articles show a day earlier than they
+// went live).
+function todayLocal() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 export default function ArticleEditor({ editingPost, onDone, onNotify }) {
@@ -207,6 +218,11 @@ export default function ArticleEditor({ editingPost, onDone, onNotify }) {
       // Last line of defence: whatever route the value took to get here, the
       // stored slug must be URL-safe or the published article will 404.
       const safeSlug = toSlug(form.slug) || toSlug(form.title);
+      // The moment an article first goes live, so search engines get its real
+      // publish time (createdAt is when the first draft was saved, which can
+      // be days earlier). Articles with no status are older live ones.
+      const wasLive = !!editingPost && (!editingPost.status || editingPost.status === 'published');
+      const firstPublish = finalStatus === 'published' && !wasLive && !editingPost?.publishedAt;
       const payload = {
         ...rest,
         slug: safeSlug,
@@ -214,6 +230,7 @@ export default function ArticleEditor({ editingPost, onDone, onNotify }) {
         authorImage: authorImageUrl,
         status: finalStatus,
         updatedAt: serverTimestamp(),
+        ...(firstPublish ? { publishedAt: serverTimestamp() } : {}),
       };
 
       let articleId = editingPost?.id;
@@ -251,9 +268,10 @@ export default function ArticleEditor({ editingPost, onDone, onNotify }) {
           body: JSON.stringify({
             idToken,
             slug: safeSlug,
+            category: form.category,
             published: finalStatus === 'published',
             // Unpublishing a live article removes a public page; announce that too.
-            wasPublished: !!editingPost && (!editingPost.status || editingPost.status === 'published'),
+            wasPublished: wasLive,
           }),
         });
       } catch (err) {
