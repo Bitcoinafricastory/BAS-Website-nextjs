@@ -11,6 +11,7 @@ import {
   SITE_URL,
   articlePhotoPath,
   articlePublishedAt,
+  articleDisplayDate,
 } from '@/lib/schema';
 import { computeReadingTime, deriveKeyTakeaways, getFaqs, addHeadingIds, extractHeadings, preventHyphenBreaks, normalizeNonBreakingSpaces, sanitizeArticleHtml, addMissingImageAlts } from '@/lib/article-content';
 import { resolveArticleAuthor } from '@/lib/authors';
@@ -93,6 +94,8 @@ export default async function BlogPostPage({ params }) {
   // sees in the sitemap and structured data. NOT the cropped /og.jpg card.
   const imageUrl = articlePhotoPath(post) || resolveImageUrl(post.image);
   const readingTime = computeReadingTime(post.content, post.readTime);
+  // Same moment as datePublished in the JSON-LD, so the two always agree.
+  const shownDate = articleDisplayDate(post);
   const keyTakeaways = deriveKeyTakeaways(post);
   const faqs = post.showFaqs ? getFaqs(post) : [];
   const contentWithIds = addMissingImageAlts(
@@ -173,7 +176,7 @@ export default async function BlogPostPage({ params }) {
               <span>{post.author || post.authorName}</span>
             )}
             <span>·</span>
-            <time dateTime={post.date ? new Date(post.date).toISOString().slice(0, 10) : undefined}>{post.date ? new Date(post.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : ''}</time>
+            <time dateTime={shownDate?.iso}>{shownDate?.label || ''}</time>
             <span>·</span>
             <span>{readingTime}</span>
           </div>

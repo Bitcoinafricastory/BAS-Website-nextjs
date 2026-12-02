@@ -175,21 +175,43 @@ export function articlePhotoUrl(post) {
 
 /**
  * When an article was published, as precisely as we know it. `date` is a
- * day ("2026-10-12") chosen in the editor; `createdAt` is the real moment it
- * was saved. Use createdAt when it falls on (about) the same day, so search
- * engines see the real publish time instead of midnight; otherwise trust the
- * editor's date (e.g. a backdated story).
+ * day ("2026-10-12") chosen in the editor; `publishedAt` is the moment it
+ * first went live (recorded since Dec 2026) and `createdAt` the moment it was
+ * first saved. Use the real moment when it falls on (about) the same day, so
+ * search engines see the real publish time instead of midnight; otherwise
+ * trust the editor's date (e.g. a backdated story).
  */
 export function articlePublishedAt(post) {
   const valid = (d) => d && !Number.isNaN(d.getTime());
+  const published = post?.publishedAt ? new Date(post.publishedAt) : null;
   const created = post?.createdAt ? new Date(post.createdAt) : null;
   const day = post?.date ? new Date(post.date) : null;
-  if (valid(created) && valid(day)) {
-    return Math.abs(created - day) <= 36 * 60 * 60 * 1000 ? created : day;
+  const near = (d) => Math.abs(d - day) <= 36 * 60 * 60 * 1000;
+  if (valid(day)) {
+    if (valid(published) && near(published)) return published;
+    if (valid(created) && near(created)) return created;
+    return day;
   }
-  if (valid(day)) return day;
+  if (valid(published)) return published;
   if (valid(created)) return created;
   return null;
+}
+
+/**
+ * The publish date as shown on the article page: the same moment as
+ * datePublished in the structured data, as a calendar day in West Africa
+ * Time (most readers are in Nigeria). Google compares the visible date with
+ * datePublished, so they must agree. Showing the editor's `date` field
+ * instead put a story that went live at 00:24 UTC on 22 Oct on the page as
+ * "October 21".
+ */
+export function articleDisplayDate(post) {
+  const at = articlePublishedAt(post);
+  if (!at) return null;
+  return {
+    iso: at.toISOString(),
+    label: at.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Africa/Lagos' }),
+  };
 }
 
 export function newsArticleSchema(post, author, entities = []) {

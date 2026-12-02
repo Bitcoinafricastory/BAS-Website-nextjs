@@ -1,6 +1,7 @@
 import { getAllNews } from '@/lib/news';
 import { stripHtml } from '@/lib/article-content';
-import { SITE_URL, SITE_NAME, CONTENT_LICENSE_URL } from '@/lib/schema';
+import { SITE_URL, SITE_NAME, CONTENT_LICENSE_URL, articlePublishedAt } from '@/lib/schema';
+import { WEBSUB_HUB } from '@/lib/websub';
 
 export const revalidate = 300;
 
@@ -27,7 +28,8 @@ export async function GET() {
     .map((post) => {
       const url = `${SITE_URL}/news/${post.slug || post.id}`;
       const desc = post.excerpt || stripHtml(post.content).slice(0, 300);
-      const pubDate = post.date ? new Date(post.date).toUTCString() : new Date().toUTCString();
+      // Same moment as datePublished on the article page and in the news sitemap.
+      const pubDate = (articlePublishedAt(post) || new Date()).toUTCString();
       return `    <item>
       <title>${escapeXml(post.title)}</title>
       <link>${url}</link>
@@ -49,6 +51,7 @@ export async function GET() {
     <language>en</language>
     <copyright>Stories free to reuse under CC BY-SA 4.0: ${CONTENT_LICENSE_URL}</copyright>
     <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="${WEBSUB_HUB}" rel="hub" />
 ${items}
   </channel>
 </rss>`;

@@ -41,6 +41,10 @@ export default function robots() {
       'https://www.bitcoinafricastory.com/sitemap.xml',
       'https://www.bitcoinafricastory.com/news-sitemap.xml',
       'https://www.bitcoinafricastory.com/video-sitemap.xml',
+      // Google and Bing accept an RSS feed as a sitemap. It is small and lists
+      // only the newest stories, so crawlers re-read it more often than the
+      // full sitemap.
+      'https://www.bitcoinafricastory.com/rss.xml',
     ],
   };
 }

@@ -98,10 +98,9 @@ export const metadata = {
       en: 'https://www.bitcoinafricastory.com',
       'x-default': 'https://www.bitcoinafricastory.com',
     },
-    types: {
-      'application/rss+xml': [{ url: '/rss.xml', title: 'Bitcoin Africa Story RSS Feed' }],
-      'text/plain': [{ url: '/llms.txt', title: 'Bitcoin Africa Story for LLMs' }],
-    },
+    // The RSS and llms.txt links are in <head> below, not here: every page
+    // sets its own `alternates` (for its canonical), which replaces this whole
+    // object, so links declared here never reached a single public page.
   },
   // Lets Google show large image previews and untruncated snippets, which
   // materially improves how stories appear in search and Discover.
@@ -126,6 +125,8 @@ export default function RootLayout({ children }) {
     // They now load inside the dashboard layout instead.
     <html lang="en" className={`${montserrat.variable} ${fraunces.variable} ${jetbrainsMono.variable}`}>
       <head>
+        <link rel="alternate" type="application/rss+xml" title="Bitcoin Africa Story RSS Feed" href="https://www.bitcoinafricastory.com/rss.xml" />
+        <link rel="alternate" type="text/plain" title="Bitcoin Africa Story for LLMs" href="https://www.bitcoinafricastory.com/llms.txt" />
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(organizationSchema())} />
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(websiteSchema())} />
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(siteNavigationSchema())} />
