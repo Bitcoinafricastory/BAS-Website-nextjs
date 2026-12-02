@@ -22,6 +22,10 @@ service cloud.firestore {
         'newsletterSubscribers',
         'assessmentResults',
         'surveyResponses',
+        'certificateApprovals',
+        'certificateSettings',
+        'certificateLookup',
+        'certificates',
         'submitted_stories',
         'submittedEvents',
         'submittedEntities',
@@ -146,6 +150,25 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/assessmentResults/$(id))
         && request.time >= get(/databases/$(database)/documents/assessmentResults/$(id)).data.submittedAt + duration.value(5, 'h');
       allow read, update, delete: if isAdmin();
+    }
+
+    // Bitcoin Diploma certificates (Dashboard > Certificates, /grade/certificate).
+    // Approvals and the number counter are the owner's only. Issued certificates
+    // can be looked up one at a time (by email, or by number to check one is
+    // real) but never listed, so nobody can collect the names or emails.
+    match /certificateApprovals/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /certificateSettings/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /certificateLookup/{id} {
+      allow get: if true;
+      allow list, write: if isAdmin();
+    }
+    match /certificates/{number} {
+      allow get: if true;
+      allow list, write: if isAdmin();
     }
 
     // Public submission forms: anyone may submit; the owner and team members
