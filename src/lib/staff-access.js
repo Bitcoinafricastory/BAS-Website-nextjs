@@ -42,7 +42,7 @@ export const SECTIONS = [
 export const SECTION_IDS = SECTIONS.map((s) => s.id);
 
 // Pages only the owner sees.
-export const OWNER_ONLY_PATHS = ['/dashboard/analytics', '/dashboard/newsletter', '/dashboard/assessments', '/dashboard/team', '/dashboard/activity'];
+export const OWNER_ONLY_PATHS = ['/dashboard/analytics', '/dashboard/newsletter', '/dashboard/assessments', '/dashboard/survey', '/dashboard/team', '/dashboard/activity'];
 
 // AI requests per staff member per day (UTC). The owner has no limit.
 export const STAFF_AI_DAILY_LIMIT = 30;

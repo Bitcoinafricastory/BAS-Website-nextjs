@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { BookOpen, CheckCircle2, Download, ExternalLink, LoaderCircle } from 'lucide-react';
+import Link from 'next/link';
+import { BookOpen, CheckCircle2, Clock, Download, ExternalLink, LoaderCircle } from 'lucide-react';
 import { loadFirestore } from '@/lib/firebase-browser';
 import {
   ASSESSMENT_COHORT,
@@ -10,6 +11,7 @@ import {
   ASSESSMENT_QUESTIONS,
   STUDY_GUIDE,
 } from '@/lib/assessment';
+import { FINAL_WAIT_HOURS, submittedKey } from '@/lib/final-survey';
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const LETTERS = 'ABCD';
@@ -58,6 +60,7 @@ export default function GradeContent() {
   const [missing, setMissing] = useState([]);
   const [submitError, setSubmitError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [partTwoAt, setPartTwoAt] = useState(null);
 
   // Shuffle each question's options once per visit, so neighbours see a
   // different order. The stored answer is always the original option index.
@@ -100,6 +103,10 @@ export default function GradeContent() {
     setSubmitError('');
     try {
       await saveResult({ name, email, answers: answers.join('') });
+      // Remembered on this device so /grade/final can say when it opens.
+      const now = Date.now();
+      try { localStorage.setItem(submittedKey(email), String(now)); } catch { /* private mode */ }
+      setPartTwoAt(new Date(now + FINAL_WAIT_HOURS * 3600 * 1000));
       setStep('done');
       window.scrollTo(0, 0);
     } catch (err) {
@@ -252,6 +259,17 @@ export default function GradeContent() {
             <CheckCircle2 className="mx-auto text-yellow-500" size={48} />
             <h2 className="text-2xl font-semibold mt-4">Submitted. Well done, {name.split(' ')[0]}!</h2>
             <p className="text-gray-400 mt-3">We&apos;ve received your answers for {email}. Results will be shared at graduation.</p>
+            <div className="mt-8 text-left bg-black/40 border border-line rounded-2xl p-5">
+              <p className="flex items-center gap-2 text-yellow-500 font-semibold"><Clock size={18} /> One more part: your story</p>
+              <p className="text-gray-300 mt-2">
+                Take a {FINAL_WAIT_HOURS}-hour break, then answer ten short questions about your time on the course.
+                {partTwoAt ? <> It opens at <span className="text-white font-medium">{partTwoAt.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>.</> : null}
+              </p>
+              <Link href="/grade/final" className="mt-4 inline-flex items-center px-5 py-3 border border-line text-white font-semibold rounded-xl hover:border-yellow-500 transition-colors">
+                Go to part 2
+              </Link>
+              <p className="text-gray-500 text-sm mt-3">Use the same email: {email}</p>
+            </div>
           </div>
         )}
       </section>

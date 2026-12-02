@@ -21,6 +21,7 @@ service cloud.firestore {
       return collection in [
         'newsletterSubscribers',
         'assessmentResults',
+        'surveyResponses',
         'submitted_stories',
         'submittedEvents',
         'submittedEntities',
@@ -111,6 +112,39 @@ service cloud.firestore {
         && request.resource.data.answers is string
         && request.resource.data.answers.matches('^[0-3]{30}$')
         && request.resource.data.submittedAt == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Bitcoin Diploma part 2 (/grade/final): ten written answers. Same ID
+    // scheme as assessmentResults, so one response per email per cohort. Only
+    // someone who submitted the assessment can send it, and only once
+    // FINAL_WAIT_HOURS (5) have passed since (src/lib/final-survey.js).
+    match /surveyResponses/{id} {
+      allow create: if id == request.resource.data.cohort + '__' + request.resource.data.email
+        && request.resource.data.keys().hasOnly(['cohort', 'name', 'email', 'answers', 'consent', 'submittedAt'])
+        && request.resource.data.cohort is string
+        && request.resource.data.cohort.matches('^cohort-[0-9]+$')
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.consent in ['name', 'anonymous', 'private']
+        && request.resource.data.answers is list
+        && request.resource.data.answers.size() == 10
+        && request.resource.data.answers[0] is string && request.resource.data.answers[0].size() <= 1500
+        && request.resource.data.answers[1] is string && request.resource.data.answers[1].size() <= 1500
+        && request.resource.data.answers[2] is string && request.resource.data.answers[2].size() <= 1500
+        && request.resource.data.answers[3] is string && request.resource.data.answers[3].size() <= 1500
+        && request.resource.data.answers[4] is string && request.resource.data.answers[4].size() <= 1500
+        && request.resource.data.answers[5] is string && request.resource.data.answers[5].size() <= 1500
+        && request.resource.data.answers[6] is string && request.resource.data.answers[6].size() <= 1500
+        && request.resource.data.answers[7] is string && request.resource.data.answers[7].size() <= 1500
+        && request.resource.data.answers[8] is string && request.resource.data.answers[8].size() <= 1500
+        && request.resource.data.answers[9] is string && request.resource.data.answers[9].size() <= 1500
+        && request.resource.data.submittedAt == request.time
+        && exists(/databases/$(database)/documents/assessmentResults/$(id))
+        && request.time >= get(/databases/$(database)/documents/assessmentResults/$(id)).data.submittedAt + duration.value(5, 'h');
       allow read, update, delete: if isAdmin();
     }
 
