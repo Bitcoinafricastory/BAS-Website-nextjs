@@ -117,6 +117,22 @@ export function isThinProfile(entity, coverageCount = 0) {
   return text.length < MIN_PROFILE_DESCRIPTION;
 }
 
+// The sitemap asks more than "not thin". It tells Google which pages are
+// worth its few daily visits, and a profile with one line and one article
+// mention isn't (Dec 2026: 105 of 247 sitemap URLs were profiles, median
+// ~80 words). Profiles below this bar stay live, indexable and linked from
+// /directory and articles; they just aren't pushed at Google. Writing a real
+// description, or more coverage, puts a profile back in automatically.
+export const SITEMAP_MIN_COVERAGE = 3;
+export const SITEMAP_MIN_DESCRIPTION = 400;
+
+export function belongsInSitemap(entity, coverageCount = 0) {
+  if (isThinProfile(entity, coverageCount)) return false;
+  if (coverageCount >= SITEMAP_MIN_COVERAGE) return true;
+  const text = foldText(entity?.description || '').replace(/\s+/g, ' ').trim();
+  return text.length >= SITEMAP_MIN_DESCRIPTION;
+}
+
 /** How many published articles link to or mention this profile (same rules
  * as the profile page's coverage list, minus podcasts). */
 export function countArticleCoverage(entity, posts = []) {
