@@ -95,7 +95,9 @@ export default function NewsManager() {
         }
       };
       await deleteStorageFile(post.image);
-      await deleteStorageFile(post.authorImage);
+      // Not post.authorImage: it is the writer's portrait, shared by every one
+      // of their articles and their author page. Deleting it here broke the
+      // writer's photo across the whole site.
       await deleteDoc(doc(db, 'news', post.id));
       notify('success', 'Article deleted.');
       logActivity({ action: 'deleted', collection: 'news', id: post.id, title: post.title });
