@@ -1,11 +1,12 @@
 /* BAS New Look, page by page (graduation pages, home): light page, white
    rounded cards, yellow pill buttons, black hero panel, semi-bold type.
    Dark mode follows the phone or computer setting and uses the live site's
-   dark colours. Everything is scoped to .nl so the rest of the site is
-   untouched. */
+   dark colours, or the reader's choice from the header switch. Pages opt in
+   with the .nl class; the --nl-* colours live on :root so the header can
+   use them too. */
 /* In the components layer so Tailwind utilities (hidden, w-full, ...) can override these. */
 @layer components {
-.nl {
+:root {
   --nl-page: #fafafa;
   --nl-card: #fff;
   --nl-raise: #f3f4f6;
@@ -21,38 +22,85 @@
   --nl-softb: #f5e27a;
   --nl-hero: #0b0b0b;
   --nl-hero-text: #d4d4d8;
+  --nl-hero-border: transparent;
+  --nl-accent-fg: #111;
+  --nl-search-bg: #fff;
+  --nl-search-fg: #111;
+  --nl-ep-bg: #f3f4f6;
+  --nl-pm-bg: #111;
+  --nl-pm-fg: #fad604;
   --nl-ok: #166534;
   --nl-ok-bg: #ecfdf3;
   --nl-bad: #b91c1c;
   --nl-bad-bg: #fef2f2;
+  --nl-scheme: light;
+}
+/* Dark: the device setting, unless the reader picked light or dark with the
+   header switch (saved as data-theme on <html>). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+  --nl-page: #0a0a0a;
+  --nl-card: #18181b;
+  --nl-raise: #222226;
+  --nl-line: #2c2c31;
+  --nl-line2: #3f3f46;
+  --nl-ink: #ededed;
+  --nl-text2: #d1d5db;
+  --nl-mute: #9ca3af;
+  --nl-y: #eab308;
+  --nl-y-hover: #facc15;
+  --nl-soft: #231d07;
+  --nl-softb: #4a3d0c;
+  --nl-hero: #222226;
+  --nl-hero-text: #d1d5db;
+  --nl-hero-border: #2c2c31;
+  --nl-accent-fg: #eab308;
+  --nl-search-bg: #18181b;
+  --nl-search-fg: #ededed;
+  --nl-ep-bg: #eab308;
+  --nl-pm-bg: #eab308;
+  --nl-pm-fg: #111;
+  --nl-ok: #4ade80;
+  --nl-ok-bg: rgba(74, 222, 128, 0.12);
+  --nl-bad: #f87171;
+  --nl-bad-bg: rgba(248, 113, 113, 0.1);
+  --nl-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --nl-page: #0a0a0a;
+  --nl-card: #18181b;
+  --nl-raise: #222226;
+  --nl-line: #2c2c31;
+  --nl-line2: #3f3f46;
+  --nl-ink: #ededed;
+  --nl-text2: #d1d5db;
+  --nl-mute: #9ca3af;
+  --nl-y: #eab308;
+  --nl-y-hover: #facc15;
+  --nl-soft: #231d07;
+  --nl-softb: #4a3d0c;
+  --nl-hero: #222226;
+  --nl-hero-text: #d1d5db;
+  --nl-hero-border: #2c2c31;
+  --nl-accent-fg: #eab308;
+  --nl-search-bg: #18181b;
+  --nl-search-fg: #ededed;
+  --nl-ep-bg: #eab308;
+  --nl-pm-bg: #eab308;
+  --nl-pm-fg: #111;
+  --nl-ok: #4ade80;
+  --nl-ok-bg: rgba(74, 222, 128, 0.12);
+  --nl-bad: #f87171;
+  --nl-bad-bg: rgba(248, 113, 113, 0.1);
+  --nl-scheme: dark;
+}
+.nl {
   background: var(--nl-page);
   color: var(--nl-ink);
   min-height: 100vh;
   line-height: 1.5;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  .nl {
-    --nl-page: #0a0a0a;
-    --nl-card: #18181b;
-    --nl-raise: #222226;
-    --nl-line: #2c2c31;
-    --nl-line2: #3f3f46;
-    --nl-ink: #ededed;
-    --nl-text2: #d1d5db;
-    --nl-mute: #9ca3af;
-    --nl-y: #eab308;
-    --nl-y-hover: #facc15;
-    --nl-soft: #231d07;
-    --nl-softb: #4a3d0c;
-    --nl-hero: #222226;
-    --nl-hero-text: #d1d5db;
-    --nl-ok: #4ade80;
-    --nl-ok-bg: rgba(74, 222, 128, 0.12);
-    --nl-bad: #f87171;
-    --nl-bad-bg: rgba(248, 113, 113, 0.1);
-    color-scheme: dark;
-  }
+  color-scheme: var(--nl-scheme);
 }
 .nl h1, .nl h2, .nl h3 { font-weight: 600; letter-spacing: -0.02em; text-wrap: pretty; }
 .nl b, .nl strong { font-weight: 600; }
@@ -65,9 +113,8 @@
 
 .nl-card { background: var(--nl-card); border: 1px solid var(--nl-line); border-radius: 16px; }
 .nl-soft { background: var(--nl-soft); border: 1px solid var(--nl-softb); border-radius: 16px; }
-.nl-hero { background: var(--nl-hero); color: #fff; border-radius: 24px; }
+.nl-hero { background: var(--nl-hero); color: #fff; border-radius: 24px; border: 1px solid var(--nl-hero-border); }
 .nl-hero .nl-sub { color: var(--nl-hero-text); }
-@media (prefers-color-scheme: dark) { .nl-hero { border: 1px solid var(--nl-line); } }
 
 .nl-btn, .nl-btn2 {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -133,8 +180,7 @@ textarea.nl-input { min-height: 132px; resize: vertical; line-height: 1.5; }
 /* Shared pieces for content pages */
 .nl-h2 { font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; }
 @media (min-width: 768px) { .nl-h2 { font-size: 32px; } }
-.nl-ico { width: 44px; height: 44px; border-radius: 12px; background: var(--nl-soft); color: var(--nl-ink); display: flex; align-items: center; justify-content: center; flex: none; }
-@media (prefers-color-scheme: dark) { .nl-ico { color: var(--nl-y); } }
+.nl-ico { width: 44px; height: 44px; border-radius: 12px; background: var(--nl-soft); color: var(--nl-accent-fg); display: flex; align-items: center; justify-content: center; flex: none; }
 .nl-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--nl-mute); }
 .nl-hover { transition: border-color .15s, transform .15s; }
 .nl-hover:hover { border-color: var(--nl-line2); }
@@ -146,24 +192,42 @@ textarea.nl-input { min-height: 132px; resize: vertical; line-height: 1.5; }
 /* Home page pieces */
 .nl-tag { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--nl-card); color: var(--nl-ink); font-size: 12px; font-weight: 600; }
 .nl-tag.new { background: var(--nl-y); color: var(--nl-on-y); }
-.nl-search { display: flex; align-items: center; gap: 8px; max-width: 520px; height: 60px; padding: 0 6px 0 22px; border-radius: 999px; background: #fff; color: #111; }
+.nl-search { display: flex; align-items: center; gap: 8px; max-width: 520px; height: 60px; padding: 0 6px 0 22px; border-radius: 999px; background: var(--nl-search-bg); color: var(--nl-search-fg); }
 .nl-search input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: inherit; font: 500 16px var(--font-montserrat), sans-serif; }
 .nl-search input::placeholder { color: #6b7280; }
-@media (prefers-color-scheme: dark) { .nl-search { background: var(--nl-card); color: var(--nl-ink); } }
 .nl-hero .nl-btn2 { background: transparent; color: #fff; border-color: rgba(255,255,255,.3); }
 .nl-ep { display: flex; align-items: center; gap: 14px; min-height: 56px; border-top: 1px solid var(--nl-line); }
-.nl-ep > i { width: 36px; height: 36px; border-radius: 999px; background: var(--nl-raise); display: flex; align-items: center; justify-content: center; flex: none; }
-@media (prefers-color-scheme: dark) { .nl-ep > i { background: var(--nl-y); color: var(--nl-on-y); } }
-.nl-av { width: 48px; height: 48px; border-radius: 999px; background: var(--nl-soft); font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden; }
-@media (prefers-color-scheme: dark) { .nl-av { color: var(--nl-y); } }
+.nl-ep > i { width: 36px; height: 36px; border-radius: 999px; background: var(--nl-ep-bg); color: #111; display: flex; align-items: center; justify-content: center; flex: none; }
+.nl-av { width: 48px; height: 48px; border-radius: 999px; background: var(--nl-soft); font-weight: 600; color: var(--nl-accent-fg); display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden; }
 .nl-faq { border: 1px solid var(--nl-line); border-radius: 14px; background: var(--nl-card); }
 .nl-faq summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 62px; padding: 0 20px; font-weight: 600; font-size: 16px; cursor: pointer; }
 .nl-faq summary::-webkit-details-marker { display: none; }
-.nl-faq .pm { width: 30px; height: 30px; border-radius: 999px; background: #111; color: var(--nl-y); display: flex; align-items: center; justify-content: center; flex: none; transition: transform .15s; }
-@media (prefers-color-scheme: dark) { .nl-faq .pm { background: var(--nl-y); color: #111; } }
+.nl-faq .pm { width: 30px; height: 30px; border-radius: 999px; background: var(--nl-pm-bg); color: var(--nl-pm-fg); display: flex; align-items: center; justify-content: center; flex: none; transition: transform .15s; }
 .nl-faq[open] .pm { transform: rotate(45deg); }
 .nl-faq p { padding: 0 20px 20px; color: var(--nl-text2); font-size: 15px; max-width: 62ch; }
 .nl-scroll { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .nl-scroll::-webkit-scrollbar { display: none; }
 .nl-scroll > * { scroll-snap-align: start; }
+
+/* Site header */
+.nl-head { background: var(--nl-card); color: var(--nl-ink); border-bottom: 1px solid var(--nl-line); color-scheme: var(--nl-scheme); }
+.nl-head a.nav { position: relative; display: inline-flex; align-items: center; height: 64px; font-size: 15px; font-weight: 500; }
+.nl-head a.nav:hover { color: var(--nl-ink); box-shadow: inset 0 -3px 0 var(--nl-line2); }
+.nl-head a.nav[aria-current="page"] { font-weight: 600; box-shadow: inset 0 -3px 0 var(--nl-y); }
+.nl-head .hsearch { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 999px; background: var(--nl-raise); color: var(--nl-mute); font-size: 14px; }
+.nl-head .hsearch input { border: 0; outline: none; background: none; color: var(--nl-ink); font: 500 14px var(--font-montserrat), sans-serif; width: 100%; min-width: 0; }
+.nl-head .hsearch input::placeholder { color: var(--nl-mute); }
+.nl-head .menu { background: var(--nl-card); border: 1px solid var(--nl-line); border-radius: 14px; box-shadow: 0 18px 40px -16px rgba(0,0,0,.35); }
+.nl-head .menu a { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; font-size: 15px; font-weight: 500; }
+.nl-head .menu a:hover, .nl-head .menu a[aria-current="page"] { background: var(--nl-soft); }
+.nl-head :focus-visible { outline: 3px solid var(--nl-y); outline-offset: 2px; }
+
+/* Light/dark switch icon: show the moon in light mode, the sun in dark */
+.th-sun { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .th-sun { display: inline; }
+  :root:not([data-theme="light"]) .th-moon { display: none; }
+}
+:root[data-theme="dark"] .th-sun { display: inline; }
+:root[data-theme="dark"] .th-moon { display: none; }
 }

@@ -124,8 +124,11 @@ export default function RootLayout({ children }) {
     // they are ONLY used by the dashboard's article-editor font picker — every
     // public visitor was downloading three typefaces they would never see.
     // They now load inside the dashboard layout instead.
-    <html lang="en" className={`${montserrat.variable} ${fraunces.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${montserrat.variable} ${fraunces.variable} ${jetbrainsMono.variable}`}>
       <head>
+        {/* The reader's light/dark choice from the header switch, applied
+            before the page paints so it doesn't flash the other theme. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('bas-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}" }} />
         <link rel="alternate" type="application/rss+xml" title="Bitcoin Africa Story RSS Feed" href="https://www.bitcoinafricastory.com/rss.xml" />
         <link rel="alternate" type="text/plain" title="Bitcoin Africa Story for LLMs" href="https://www.bitcoinafricastory.com/llms.txt" />
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(organizationSchema())} />

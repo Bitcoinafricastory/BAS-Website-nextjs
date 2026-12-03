@@ -52,6 +52,22 @@ export default function NewsletterSignup({ variant = 'full' }) {
     }
   };
 
+  // New Look box on the News page: dark panel, white pill form.
+  if (variant === 'panel') {
+    return (
+      <section id="subscribe" className="nl-hero rounded-[24px] p-6 sm:p-8 self-start" aria-labelledby="sub-h">
+        <h2 id="sub-h" className="text-2xl sm:text-[26px] leading-tight">Get new stories by email</h2>
+        <p className="nl-sub !text-[15px] mt-2 mb-5">When they publish. Free.</p>
+        <form onSubmit={handleSubmit} className="nl-search !h-auto !p-[5px] !max-w-none">
+          <label htmlFor="nl-email" className="sr-only">Email</label>
+          <input id="nl-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email" required className="!px-4" />
+          <button type="submit" disabled={busy} className="nl-btn !min-h-11">{busy ? 'Subscribing' : 'Subscribe'}</button>
+        </form>
+        {notice && <p className="mt-3 text-sm text-[var(--nl-y)]" role="status">{notice}</p>}
+      </section>
+    );
+  }
+
   if (variant === 'compact') {
     return (
       <div>

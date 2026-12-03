@@ -6,6 +6,7 @@ import { getAllEducationPrograms, getAllOtherPrograms } from '@/lib/education';
 import { PILLARS } from '@/lib/pillars';
 import { listableCategorySlugs } from '@/lib/resources-data';
 import { articlePhotoUrl } from '@/lib/schema';
+import { postsByMonth } from './news/archive/months';
 
 // Next writes <image:loc> verbatim, without XML-escaping. Firebase Storage URLs
 // contain '&' (…?alt=media&token=…), and a raw '&' makes the whole sitemap
@@ -167,6 +168,17 @@ export default async function sitemap() {
     priority: 0.7,
   }));
 
+  // The News archive: one page per month, so every story is a link or two
+  // from a page Google already knows, not only the newest few.
+  const archiveEntries = [
+    { url: `${base}/news/archive`, lastModified: newestArticle, changeFrequency: 'weekly', priority: 0.5 },
+    ...postsByMonth(posts).map((m) => ({
+      url: `${base}/news/archive/${m.key}`,
+      changeFrequency: 'monthly',
+      priority: 0.4,
+    })),
+  ];
+
   // Resource category pages (/resources/learning, /tools, /wallets). Derived from
   // the same list that generates the pages, so adding a category in
   // resources-data.js automatically lists it here instead of silently going
@@ -180,6 +192,7 @@ export default async function sitemap() {
   return [
     ...staticEntries,
     ...categoryEntries,
+    ...archiveEntries,
     ...resourceCategoryEntries,
     ...articleEntries,
     ...eventEntries,
