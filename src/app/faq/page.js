@@ -1,6 +1,7 @@
 import { getFAQs, getAllFAQsFlat } from '@/lib/faq';
 import { faqSchema, breadcrumbSchema, jsonLdScript, SITE_URL } from '@/lib/schema';
 import { Plus } from 'lucide-react';
+import { sanitizeArticleHtml } from '@/lib/article-content';
 import Link from 'next/link';
 
 export const revalidate = 300;
@@ -37,7 +38,7 @@ export default async function FAQPage() {
           <p className="nl-card p-10 text-center nl-mute mt-8">Questions are being added. Check back soon.</p>
         ) : (
           <div className="flex flex-wrap gap-x-12 gap-y-6 mt-6 sm:mt-8">
-            <nav aria-label="Topics" className="flex-[1_1_220px] lg:sticky lg:top-24 self-start">
+            <nav aria-label="Topics" className="flex-[1_1_220px] min-w-0 w-full lg:w-auto lg:sticky lg:top-24 self-start">
               <div className="nl-scroll !gap-2 -mx-4 px-4 lg:hidden">
                 {groups.map(({ category }) => (
                   <a key={category} href={`#${slug(category)}`} className="flex-none min-h-10 px-4 rounded-full border border-[var(--nl-line2)] bg-[var(--nl-card)] text-sm font-medium inline-flex items-center">{category}</a>
@@ -57,7 +58,7 @@ export default async function FAQPage() {
                     {items.map((faq, i) => (
                       <details key={faq.id} className="nl-faq" open={i === 0 && category === groups[0].category}>
                         <summary>{faq.question}<span className="pm" aria-hidden="true"><Plus size={16} /></span></summary>
-                        <p className="whitespace-pre-line">{faq.answer}</p>
+                        <div className="article-body !max-w-none px-5 pb-5 !text-[15px] [overflow-wrap:anywhere]" dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(faq.answer) }} />
                       </details>
                     ))}
                   </div>
