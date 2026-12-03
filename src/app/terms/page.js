@@ -9,12 +9,12 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="pt-16 bg-black text-white min-h-screen">
+    <div className="nl pt-16">
       <div className="max-w-3xl mx-auto px-6 py-16">
         <h1 className="text-4xl md:text-5xl font-semibold mb-3">Terms of Use</h1>
-        <p className="text-sm text-gray-500 mb-12">Last updated: November 20, 2026</p>
+        <p className="text-sm nl-mute mb-12">Last updated: November 20, 2026</p>
 
-        <div className="prose prose-invert prose-lg max-w-none prose-headings:font-semibold prose-a:text-yellow-500 prose-strong:text-white">
+        <div className="article-body !max-w-none">
           <p>
             Welcome to Bitcoin Africa Story. By using this site, you agree to these terms. If you don&rsquo;t agree, please don&rsquo;t use the site.
             Read this alongside our <Link href="/privacy">Privacy Policy</Link>, which explains what we do with any information you give us.

@@ -64,25 +64,25 @@ function MissingBlock() {
 
 export default function NotFound() {
   return (
-    <div className="pt-16 bg-black text-white min-h-[75vh]">
+    <div className="nl pt-16">
       <div className="w-full max-w-md mx-auto px-6 pt-14 sm:pt-20 pb-20 text-center">
         <MissingBlock />
 
         <h1 className="mt-6 text-2xl sm:text-[28px] font-medium tracking-tight">Page not found</h1>
-        <p className="mt-2 text-gray-400 text-sm sm:text-base leading-relaxed text-balance">
+        <p className="mt-2 nl-mute text-sm sm:text-base leading-relaxed text-balance">
           The link may be broken, or the page has moved.
         </p>
 
         <div className="mt-6 flex flex-col items-center gap-4">
           <Link
             href="/"
-            className="inline-flex items-center justify-center rounded-full border border-yellow-500 px-5 py-2 text-sm font-semibold text-yellow-500 transition-colors hover:bg-yellow-500 hover:text-black"
+            className="inline-flex items-center justify-center rounded-full border border-[var(--nl-ink)] px-5 py-2 text-sm font-semibold text-[var(--nl-ink)] transition-colors hover:bg-[var(--nl-y)] hover:text-black"
           >
             Back to home
           </Link>
           <Link
             href="/news"
-            className="text-sm font-medium text-gray-300 underline-offset-4 transition-colors hover:text-white hover:underline"
+            className="text-sm font-medium nl-text2 underline-offset-4 transition-colors hover:underline hover:underline"
           >
             Read the latest stories
           </Link>

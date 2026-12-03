@@ -8,12 +8,12 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="pt-16 bg-black text-white min-h-screen">
+    <div className="nl pt-16">
       <div className="max-w-3xl mx-auto px-6 py-16">
         <h1 className="text-4xl md:text-5xl font-semibold mb-3">Privacy Policy</h1>
-        <p className="text-sm text-gray-500 mb-12">Last updated: July 18, 2026</p>
+        <p className="text-sm nl-mute mb-12">Last updated: July 18, 2026</p>
 
-        <div className="prose prose-invert prose-lg max-w-none prose-headings:font-semibold prose-a:text-yellow-500 prose-strong:text-white">
+        <div className="article-body !max-w-none">
           <p>
             Bitcoin Africa Story (&ldquo;we,&rdquo; &ldquo;us,&rdquo; &ldquo;our&rdquo;) tells Africa&rsquo;s Bitcoin story through journalism, education, events, and community reporting.
             This policy explains what information we collect from people who visit or use this site, why, and what you can do about it.

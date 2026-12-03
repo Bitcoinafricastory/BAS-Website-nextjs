@@ -39,7 +39,7 @@ export default async function SearchPage({ searchParams }) {
   const total = articles.length + events.length + entities.length;
 
   return (
-    <div className="min-h-screen pt-24 pb-24">
+    <div className="nl pt-24 pb-24">
       <div className="max-w-5xl mx-auto px-6">
         <Breadcrumbs
           items={[{ name: 'Home', url: '/' }, { name: 'Search' }]}
@@ -47,9 +47,9 @@ export default async function SearchPage({ searchParams }) {
         />
 
         <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-semibold mb-3">
-          Ask <span className="text-yellow-500">Bitcoin Africa Story</span>
+          Ask <span className="text-[var(--nl-ink)]">Bitcoin Africa Story</span>
         </h1>
-        <p className="text-gray-400 mb-8">
+        <p className="nl-mute mb-8">
           Ask a question or search a topic. We answer from our articles, directory and events, with links to each source.
         </p>
 
@@ -57,10 +57,10 @@ export default async function SearchPage({ searchParams }) {
 
         {!term && (
           <div className="mt-16 text-center">
-            <SearchIcon className="mx-auto text-gray-700 mb-4" size={48} />
-            <p className="text-gray-400">Enter a search term to get started.</p>
+            <SearchIcon className="mx-auto nl-mute mb-4" size={48} />
+            <p className="nl-mute">Enter a search term to get started.</p>
             <div className="mt-8">
-              <p className="text-xs font-bold uppercase tracking-widest text-gray-600 mb-4">
+              <p className="text-xs font-semibold uppercase tracking-widest nl-mute mb-4">
                 Popular topics
               </p>
               <div className="flex flex-wrap justify-center gap-3">
@@ -68,7 +68,7 @@ export default async function SearchPage({ searchParams }) {
                   <Link
                     key={t}
                     href={`/search?q=${encodeURIComponent(t.toLowerCase())}`}
-                    className="px-4 py-2 bg-surface border border-line rounded-full text-sm text-gray-300 hover:border-yellow-500/50 hover:text-yellow-500 transition-colors"
+                    className="px-4 py-2 bg-[var(--nl-card)] border border-[var(--nl-line)] rounded-full text-sm nl-text2 hover:border-[var(--nl-line2)] hover:underline transition-colors"
                   >
                     {t}
                   </Link>
@@ -82,24 +82,24 @@ export default async function SearchPage({ searchParams }) {
           <>
             {total > 0 && <AskAnswer key={term} question={(q || '').trim()} />}
 
-            <p className="mt-8 mb-8 text-sm text-gray-500">
-              <span className="text-yellow-500 font-bold">{total}</span>{' '}
+            <p className="mt-8 mb-8 text-sm nl-mute">
+              <span className="text-[var(--nl-ink)] font-semibold">{total}</span>{' '}
               {total === 1 ? 'result' : 'results'} for{' '}
-              <span className="text-white font-semibold">&ldquo;{q}&rdquo;</span>
+              <span className="font-semibold">&ldquo;{q}&rdquo;</span>
             </p>
 
             {total === 0 && (
-              <div className="py-16 text-center bg-surface border border-line rounded-xl">
-                <SearchIcon className="mx-auto text-gray-700 mb-4" size={40} />
-                <p className="text-lg text-gray-300 font-medium mb-2">No results found</p>
-                <p className="text-sm text-gray-500 mb-6">
+              <div className="py-16 text-center bg-[var(--nl-card)] border border-[var(--nl-line)] rounded-xl">
+                <SearchIcon className="mx-auto nl-mute mb-4" size={40} />
+                <p className="text-lg nl-text2 font-medium mb-2">No results found</p>
+                <p className="text-sm nl-mute mb-6">
                   Try a different term, or browse our latest coverage.
                 </p>
                 <div className="flex flex-wrap justify-center gap-3">
-                  <Link href="/news" className="px-5 py-2.5 bg-yellow-500 text-black font-medium rounded-lg hover:brightness-95 transition-all">
+                  <Link href="/news" className="px-5 py-2.5 bg-[var(--nl-y)] text-black font-medium rounded-lg hover:brightness-95 transition-all">
                     Browse News
                   </Link>
-                  <Link href="/events" className="px-5 py-2.5 border border-yellow-500 text-yellow-500 font-medium rounded-lg hover:bg-yellow-500 hover:text-black transition-colors">
+                  <Link href="/events" className="px-5 py-2.5 border border-[var(--nl-ink)] text-[var(--nl-ink)] font-medium rounded-lg hover:bg-[var(--nl-y)] hover:text-black transition-colors">
                     Browse Events
                   </Link>
                 </div>
@@ -109,10 +109,10 @@ export default async function SearchPage({ searchParams }) {
             {articles.length > 0 && (
               <section className="mb-14">
                 <div className="flex items-center gap-2 mb-6">
-                  <Newspaper size={18} className="text-yellow-500" />
+                  <Newspaper size={18} className="text-[var(--nl-ink)]" />
                   <h2 className="text-xl font-semibold">
                     News &amp; Stories{' '}
-                    <span className="text-gray-600 font-normal">({articles.length})</span>
+                    <span className="nl-mute font-normal">({articles.length})</span>
                   </h2>
                 </div>
                 <div className="space-y-4">
@@ -120,7 +120,7 @@ export default async function SearchPage({ searchParams }) {
                     <Link
                       key={post.id}
                       href={`/news/${post.slug || post.id}`}
-                      className="group flex gap-5 p-4 bg-surface border border-line rounded-xl hover:border-yellow-500/50 transition-colors"
+                      className="group flex gap-5 p-4 bg-[var(--nl-card)] border border-[var(--nl-line)] rounded-xl hover:border-[var(--nl-line2)] transition-colors"
                     >
                       {post.image && (
                         /* eslint-disable-next-line @next/next/no-img-element */
@@ -132,15 +132,15 @@ export default async function SearchPage({ searchParams }) {
                       )}
                       <div className="min-w-0">
                         {post.category && (
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-yellow-500">
+                          <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--nl-ink)]">
                             {post.category}
                           </span>
                         )}
-                        <h3 className="font-semibold mt-1 group-hover:text-yellow-500 transition-colors line-clamp-2">
+                        <h3 className="font-semibold mt-1 group-hover:underline transition-colors line-clamp-2">
                           {post.title}
                         </h3>
                         {post.excerpt && (
-                          <p className="text-sm text-gray-500 mt-1 line-clamp-2">{post.excerpt}</p>
+                          <p className="text-sm nl-mute mt-1 line-clamp-2">{post.excerpt}</p>
                         )}
                       </div>
                     </Link>
@@ -152,9 +152,9 @@ export default async function SearchPage({ searchParams }) {
             {entities.length > 0 && (
               <section className="mb-14">
                 <div className="flex items-center gap-2 mb-6">
-                  <Globe size={18} className="text-yellow-500" />
+                  <Globe size={18} className="text-[var(--nl-ink)]" />
                   <h2 className="text-xl font-semibold">
-                    Directory <span className="text-gray-600 font-normal">({entities.length})</span>
+                    Directory <span className="nl-mute font-normal">({entities.length})</span>
                   </h2>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -162,13 +162,13 @@ export default async function SearchPage({ searchParams }) {
                     <Link
                       key={e.slug}
                       href={`/directory/${e.slug}`}
-                      className="group p-4 bg-surface border border-line rounded-xl hover:border-yellow-500/50 transition-colors"
+                      className="group p-4 bg-[var(--nl-card)] border border-[var(--nl-line)] rounded-xl hover:border-[var(--nl-line2)] transition-colors"
                     >
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-yellow-500">
+                      <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--nl-ink)]">
                         {[entityTypeLabel(e.type), e.country].filter(Boolean).join(' · ')}
                       </span>
-                      <h3 className="font-semibold mt-1 group-hover:text-yellow-500 transition-colors">{e.name}</h3>
-                      {e.description && <p className="text-sm text-gray-500 mt-1 line-clamp-2">{e.description}</p>}
+                      <h3 className="font-semibold mt-1 group-hover:underline transition-colors">{e.name}</h3>
+                      {e.description && <p className="text-sm nl-mute mt-1 line-clamp-2">{e.description}</p>}
                     </Link>
                   ))}
                 </div>
@@ -178,9 +178,9 @@ export default async function SearchPage({ searchParams }) {
             {events.length > 0 && (
               <section>
                 <div className="flex items-center gap-2 mb-6">
-                  <Calendar size={18} className="text-yellow-500" />
+                  <Calendar size={18} className="text-[var(--nl-ink)]" />
                   <h2 className="text-xl font-semibold">
-                    Events <span className="text-gray-600 font-normal">({events.length})</span>
+                    Events <span className="nl-mute font-normal">({events.length})</span>
                   </h2>
                 </div>
                 <div className="space-y-4">
@@ -188,16 +188,16 @@ export default async function SearchPage({ searchParams }) {
                     <Link
                       key={event.id}
                       href={`/events/${event.id}`}
-                      className="group flex gap-5 p-4 bg-surface border border-line rounded-xl hover:border-yellow-500/50 transition-colors"
+                      className="group flex gap-5 p-4 bg-[var(--nl-card)] border border-[var(--nl-line)] rounded-xl hover:border-[var(--nl-line2)] transition-colors"
                     >
                       <div className="min-w-0">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-yellow-500">
+                        <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--nl-ink)]">
                           {event.format === 'virtual' ? 'Online Event' : 'In-Person'}
                         </span>
-                        <h3 className="font-semibold mt-1 group-hover:text-yellow-500 transition-colors line-clamp-2">
+                        <h3 className="font-semibold mt-1 group-hover:underline transition-colors line-clamp-2">
                           {event.eventName}
                         </h3>
-                        <p className="text-sm text-gray-500 mt-1">
+                        <p className="text-sm nl-mute mt-1">
                           {[event.date, event.city, event.venue].filter(Boolean).join(' · ')}
                         </p>
                       </div>
