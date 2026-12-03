@@ -189,7 +189,7 @@ export default function NewsExplorer({ initialPosts = [] }) {
         </div>
       </section>
 
-      <section className="py-20 mt-8 border-t border-white/[0.08]">
+      <section id="share" className="py-20 mt-8 border-t border-white/[0.08] scroll-mt-20">
         <div className="max-w-5xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 bg-surface border border-white/10 rounded-2xl overflow-hidden mb-8">
             <div className="relative p-8 sm:p-11 flex flex-col justify-center">
