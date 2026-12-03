@@ -1,7 +1,6 @@
 import { getFAQs, getAllFAQsFlat } from '@/lib/faq';
 import { faqSchema, breadcrumbSchema, jsonLdScript, SITE_URL } from '@/lib/schema';
-import Breadcrumbs from '@/components/Breadcrumbs';
-import FAQAccordion from '@/components/FAQAccordion';
+import { Plus } from 'lucide-react';
 import Link from 'next/link';
 
 export const revalidate = 300;
@@ -22,39 +21,55 @@ export default async function FAQPage() {
   ];
   const schemas = [breadcrumbSchema(breadcrumbs), faqSchema(flatFaqs)].filter(Boolean);
 
+  const slug = (c) => c.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
   return (
-    <div className="pt-24 pb-24 bg-black text-white min-h-screen">
+    <div className="nl pt-16">
       {schemas.map((schema, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(schema)} />
       ))}
 
-      <div className="max-w-3xl mx-auto px-6">
-        <Breadcrumbs items={[{ name: 'Home', url: '/' }, { name: 'FAQ' }]} className="mb-6" />
-
-        <div className="mb-14">
-          <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-semibold mb-4">Frequently Asked Questions</h1>
-          <p className="text-gray-400 text-base sm:text-lg max-w-lg">
-            Answers about our news coverage, education programs, directory, events, podcast, and how to get involved.
-          </p>
-        </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-16 sm:pb-20">
+        <h1 className="nl-h1">Questions</h1>
+        <p className="nl-sub sm:!text-[17px] mt-1.5">About our stories, classes, directory, events and donations.</p>
 
         {groups.length === 0 ? (
-          <div className="bg-surface border border-line rounded-2xl p-10 text-center">
-            <p className="text-gray-400">Questions are being added — check back soon.</p>
-          </div>
+          <p className="nl-card p-10 text-center nl-mute mt-8">Questions are being added. Check back soon.</p>
         ) : (
-          <FAQAccordion groups={groups} />
+          <div className="flex flex-wrap gap-x-12 gap-y-6 mt-6 sm:mt-8">
+            <nav aria-label="Topics" className="flex-[1_1_220px] lg:sticky lg:top-24 self-start">
+              <div className="nl-scroll !gap-2 -mx-4 px-4 lg:hidden">
+                {groups.map(({ category }) => (
+                  <a key={category} href={`#${slug(category)}`} className="flex-none min-h-10 px-4 rounded-full border border-[var(--nl-line2)] bg-[var(--nl-card)] text-sm font-medium inline-flex items-center">{category}</a>
+                ))}
+              </div>
+              <div className="hidden lg:block nl-card p-2.5">
+                {groups.map(({ category }) => (
+                  <a key={category} href={`#${slug(category)}`} className="block px-3.5 py-2.5 rounded-[10px] text-[15px] font-medium hover:bg-[var(--nl-soft)]">{category}</a>
+                ))}
+              </div>
+            </nav>
+            <div className="flex-[999_1_640px] min-w-0 flex flex-col gap-7">
+              {groups.map(({ category, items }) => (
+                <section key={category} id={slug(category)} className="scroll-mt-24" aria-labelledby={`h-${slug(category)}`}>
+                  <h2 id={`h-${slug(category)}`} className="text-xl mb-3">{category}</h2>
+                  <div className="flex flex-col gap-2.5">
+                    {items.map((faq, i) => (
+                      <details key={faq.id} className="nl-faq" open={i === 0 && category === groups[0].category}>
+                        <summary>{faq.question}<span className="pm" aria-hidden="true"><Plus size={16} /></span></summary>
+                        <p className="whitespace-pre-line">{faq.answer}</p>
+                      </details>
+                    ))}
+                  </div>
+                </section>
+              ))}
+              <div className="nl-card p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3.5">
+                <b className="text-[17px]">Didn&rsquo;t find your answer?</b>
+                <Link href="/contact" className="nl-btn">Contact us</Link>
+              </div>
+            </div>
+          </div>
         )}
-
-        <div className="mt-16 pt-10 border-t border-white/[0.08] text-center">
-          <p className="text-gray-400 mb-4">Didn&rsquo;t find what you&rsquo;re looking for?</p>
-          <Link
-            href="/contact"
-            className="inline-block px-7 py-3.5 bg-yellow-500 text-black font-medium rounded-lg hover:bg-yellow-400 transition-colors"
-          >
-            Contact Us
-          </Link>
-        </div>
       </div>
     </div>
   );

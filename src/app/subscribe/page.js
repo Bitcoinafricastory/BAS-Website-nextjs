@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Mail } from 'lucide-react';
 import SubscribeForm from '@/components/SubscribeForm';
 import BlinkSubscribeWidget from '@/components/BlinkSubscribeWidget';
 
@@ -13,48 +14,23 @@ export const metadata = {
 
 export default function SubscribePage() {
   return (
-    <div className="pt-16 bg-black text-white min-h-screen">
-      <section className="max-w-5xl mx-auto px-6 py-16 sm:py-24">
+    <div className="nl pt-16">
+      <section className="max-w-[640px] mx-auto px-4 sm:px-6 pt-8 sm:pt-14 text-center">
+        <span className="nl-ico mx-auto" aria-hidden="true"><Mail size={20} /></span>
+        <h1 className="nl-h1 mt-4">Our stories, in your inbox</h1>
+        <p className="nl-sub sm:!text-[17px] mt-2">Bitcoin across Africa: adoption, communities, merchants and education. Free, when we publish.</p>
+        <div className="mt-6 sm:mt-7"><SubscribeForm /></div>
+      </section>
 
-        {/* Free signup — one defined panel, centered: headline, short copy,
-            unified pill form. */}
-        <div className="bg-surface border border-line rounded-[28px] px-6 sm:px-12 py-14 sm:py-20 text-center">
-          <h1 className="text-3xl sm:text-5xl font-semibold leading-[1.1] tracking-tight mb-5 max-w-2xl mx-auto">
-            Our stories, <span className="text-yellow-500">in your inbox.</span>
-          </h1>
-          <p className="text-gray-400 text-base sm:text-lg leading-relaxed max-w-lg mx-auto mb-9">
-            Bitcoin across Africa &mdash; adoption, communities, merchants, education.
-            Free, straight to your inbox.
-          </p>
-
-          <div className="max-w-xl mx-auto">
-            <SubscribeForm />
-          </div>
+      <section className="max-w-[880px] mx-auto px-4 sm:px-6 pt-14 sm:pt-16 pb-16 sm:pb-20" aria-labelledby="member-h">
+        <div className="text-center max-w-lg mx-auto mb-6">
+          <h2 id="member-h" className="nl-h2">Or fund the reporting</h2>
+          <p className="nl-sub mt-2">We&rsquo;re independent and reader-funded. A monthly membership in sats pays for travel to the communities we cover.</p>
         </div>
-
-        {/* Paid membership — the second ask, deliberately after the free
-            one and visually quieter, so the page only makes one primary
-            request at a time. */}
-        <div className="mt-20 sm:mt-24">
-          <div className="text-center max-w-lg mx-auto mb-10">
-            <h2 className="text-2xl sm:text-3xl font-semibold leading-tight mb-4">
-              Or fund the <span className="text-yellow-500">reporting</span>
-            </h2>
-            <p className="text-gray-400 text-base leading-relaxed">
-              We&rsquo;re independent and reader-funded. A monthly membership pays for
-              travel to the communities we cover, and the time to report properly.
-            </p>
-          </div>
-
-          <BlinkSubscribeWidget />
-        </div>
-
-        <p className="text-center text-gray-600 text-sm mt-14">
-          Prefer a one-time gift instead?{' '}
-          <Link href="/donate" className="text-yellow-500 hover:text-yellow-400 transition-colors">
-            See where every sat goes
-          </Link>
-          .
+        <BlinkSubscribeWidget />
+        <p className="nl-text2 text-[15px] text-center mt-8">
+          Prefer a one-time gift?{' '}
+          <Link href="/donate" className="font-semibold underline decoration-[var(--nl-y)] decoration-2 underline-offset-4">See where every sat goes</Link>
         </p>
       </section>
     </div>

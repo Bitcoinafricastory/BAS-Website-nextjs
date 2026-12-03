@@ -1,7 +1,7 @@
 import { getActiveAuthors } from '@/lib/authors';
 import { SITE_URL, personListSchema, jsonLdScript } from '@/lib/schema';
-import AuthorCard from '@/components/AuthorCard';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import Link from 'next/link';
+import UiAvatar from '@/components/ui/Avatar';
 
 export const revalidate = 300;
 
@@ -17,32 +17,39 @@ export default async function AuthorsPage() {
   const listSchema = personListSchema(authors);
 
   return (
-    <div className="min-h-screen pt-24 pb-24">
-      {listSchema && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(listSchema)} />
-      )}
-      <div className="max-w-5xl mx-auto px-6">
-        <Breadcrumbs items={[{ name: 'Home', url: '/' }, { name: 'Writers' }]} className="mb-6" />
-
-        <h1 className="text-[34px] sm:text-5xl lg:text-[56px] font-semibold mb-3">
-          Our <span className="text-yellow-500">Writers</span>
-        </h1>
-        <p className="text-gray-400 mb-12 max-w-2xl text-base sm:text-lg leading-relaxed">
-          The reporters, educators, and community builders behind Bitcoin Africa Story&rsquo;s
-          coverage of Bitcoin adoption across the continent.
-        </p>
+    <div className="nl pt-16">
+      {listSchema && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(listSchema)} />}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-16 sm:pb-20">
+        <h1 className="nl-h1">Our writers</h1>
+        <p className="nl-sub sm:!text-[17px] mt-1.5">The people behind Bitcoin Africa Story&rsquo;s reporting.</p>
 
         {authors.length === 0 ? (
-          <div className="py-16 text-center bg-surface border border-line rounded-xl">
-            <p className="text-gray-400">No writers yet — check back soon.</p>
-          </div>
+          <p className="nl-card p-10 text-center nl-mute mt-8">No writers yet. Check back soon.</p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {authors.map((a) => (
-              <AuthorCard key={a.id} author={a} />
-            ))}
+          <div className="grid gap-4 sm:gap-5 mt-6 sm:mt-8 grid-cols-1 md:grid-cols-[repeat(auto-fit,minmax(min(420px,100%),1fr))]">
+            {authors.map((a) => {
+              const first = (a.name || '').split(' ')[0];
+              return (
+                <Link key={a.id} href={`/authors/${a.slug}`} className="nl-card nl-hover p-5 sm:p-7 flex flex-col gap-3.5">
+                  <span className="flex gap-4 items-center">
+                    <span className="block w-16 h-16 sm:w-[72px] sm:h-[72px] flex-none"><UiAvatar src={a.avatar} name={a.name} size={72} className="nl-av !bg-none !bg-[var(--nl-soft)] rounded-full !w-full !h-full" /></span>
+                    <span className="min-w-0"><b className="nl-title block text-lg sm:text-xl">{a.name}</b>{a.role && <span className="nl-text2 text-sm">{a.role}</span>}</span>
+                  </span>
+                  {a.bio && <p className="nl-text2 text-[15px] leading-relaxed line-clamp-3">{a.bio}</p>}
+                  <span className="nl-btn2 !min-h-[42px] self-start mt-auto">Read {first}&rsquo;s stories</span>
+                </Link>
+              );
+            })}
           </div>
         )}
+
+        <section className="nl-hero !rounded-[24px] mt-10 sm:mt-12 p-6 sm:p-10 flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
+          <div className="max-w-[620px]">
+            <h2 className="text-2xl sm:text-[26px]">Write for us</h2>
+            <p className="nl-sub mt-2">Close to a Bitcoin story in your community? Tell us who you are and what you want to cover.</p>
+          </div>
+          <Link href="/contact" className="nl-btn w-full sm:w-auto">Get in touch</Link>
+        </section>
       </div>
     </div>
   );

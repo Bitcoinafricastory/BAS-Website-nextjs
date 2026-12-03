@@ -231,3 +231,23 @@ textarea.nl-input { min-height: 132px; resize: vertical; line-height: 1.5; }
 :root[data-theme="dark"] .th-sun { display: inline; }
 :root[data-theme="dark"] .th-moon { display: none; }
 }
+
+/* Article text on New Look pages. Outside the layer on purpose: it has to
+   beat the dark .article-body colours in globals.css. */
+.nl .article-body { color: var(--nl-text2); }
+.nl .article-body h1, .nl .article-body h2, .nl .article-body h3, .nl .article-body h4,
+.nl .article-body h5, .nl .article-body h6, .nl .article-body strong { color: var(--nl-ink); }
+.nl .article-body h2, .nl .article-body h3 { font-weight: 600; letter-spacing: -0.015em; }
+.nl .article-body a { color: var(--nl-ink); text-decoration: underline; text-decoration-color: var(--nl-y); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.nl .article-body a:hover { color: var(--nl-ink); text-decoration-color: var(--nl-ink); }
+.nl .article-body li::marker { color: var(--nl-mute); }
+.nl .article-body blockquote { color: var(--nl-ink); border-left-color: var(--nl-y); }
+.nl .article-body hr { border-color: var(--nl-line); }
+.nl .article-body img { border-radius: 16px; }
+.nl .article-body pre, .nl .article-body .ql-syntax { background: var(--nl-raise); border-color: var(--nl-line); color: var(--nl-ink); }
+.nl .article-body code { background: var(--nl-raise); color: var(--nl-ink); }
+
+/* A "Key takeaways" heading and list written inside the story itself gets the
+   same yellow box as the generated one. */
+.nl .article-body h2#key-takeaways { background: var(--nl-soft); border-radius: 16px 16px 0 0; padding: 20px 24px 6px; margin: 0; font-size: 17px; }
+.nl .article-body h2#key-takeaways + ul { background: var(--nl-soft); border-radius: 0 0 16px 16px; padding: 4px 24px 20px 44px; margin-top: 0; color: var(--nl-ink); font-size: 16px; }

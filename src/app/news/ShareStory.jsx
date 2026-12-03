@@ -25,8 +25,8 @@ const emptyForm = {
 
 // "Share your story" on the News page: a short pitch and the submission form
 // (saved to submitted_stories for the team to review).
-export default function ShareStory() {
-  const [showForm, setShowForm] = useState(false);
+export default function ShareStory({ standalone = false }) {
+  const [showForm, setShowForm] = useState(standalone);
   const [imageMode, setImageMode] = useState('url');
   const [imagePreview, setImagePreview] = useState('');
   const [authorImageMode, setAuthorImageMode] = useState('url');
@@ -138,6 +138,7 @@ export default function ShareStory() {
     <div>
       <section id="share" className="scroll-mt-20">
         <div>
+          {!standalone && (
           <div className="nl-card p-6 sm:p-8 flex flex-wrap items-center justify-between gap-5">
             <div className="max-w-xl">
               <h2 className="nl-h2">Share your story</h2>
@@ -150,8 +151,10 @@ export default function ShareStory() {
             </button>
           </div>
 
+          )}
+
           {showForm && (
-            <div className="nl-card p-5 sm:p-8 mt-4">
+            <div className={`nl-card p-5 sm:p-8 ${standalone ? '' : 'mt-4'}`}>
               <div className="flex items-center gap-3 mb-6">
                 <div className="nl-ico">
                   <PlusCircle size={20} />

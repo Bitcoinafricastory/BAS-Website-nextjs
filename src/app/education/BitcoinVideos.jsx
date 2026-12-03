@@ -2,7 +2,7 @@
 import Image from 'next/image';
 
 import { useState } from 'react';
-import { Clock, Layers, Play } from 'lucide-react';
+import { Clock, Play } from 'lucide-react';
 
 function getEmbedUrl(url) {
   if (!url) return null;
@@ -29,34 +29,32 @@ export default function BitcoinVideos({ videos = [] }) {
   const embedSrc = getEmbedUrl(currentVideo?.embedUrl);
 
   return (
-    <section className="bg-black text-white py-16 sm:py-20 px-6">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-10 lg:gap-12">
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20" aria-labelledby="vid-h">
+      <div className="mb-5 sm:mb-6"><h2 id="vid-h" className="nl-h2">Watch and learn</h2><p className="nl-sub mt-1.5">Short Bitcoin lessons from our classes.</p></div>
+      <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-8 lg:gap-10">
         {/* Player + details */}
         <div>
-          <div className="relative aspect-video bg-surface border border-white/10 overflow-hidden">
+          <div className="relative aspect-video nl-img rounded-[20px] overflow-hidden">
             {embedSrc ? (
               <iframe className="w-full h-full" src={`${embedSrc}${embedSrc.includes('?') ? '&' : '?'}autoplay=0&controls=1&modestbranding=1`} title={currentVideo.title} allowFullScreen />
             ) : (
               <div className="w-full h-full flex items-center justify-center">
-                <p className="text-gray-400 text-sm text-center px-6">Invalid video URL. Please check the embed URL in the dashboard.</p>
+                <p className="nl-mute text-sm text-center px-6">Invalid video URL. Please check the embed URL in the dashboard.</p>
               </div>
             )}
           </div>
 
           <div className="mt-6 sm:mt-8">
-            <div className="flex items-center gap-2 mb-3 text-yellow-500 text-xs font-medium uppercase tracking-widest">
-              <Layers className="w-3.5 h-3.5" />
-              {currentVideo.category}
-            </div>
-            <h2 className="text-xl sm:text-2xl lg:text-3xl font-semibold leading-tight mb-4">{currentVideo.title}</h2>
+            {currentVideo.category && <span className="nl-tag !bg-[var(--nl-raise)] mb-3">{currentVideo.category}</span>}
+            <h3 className="text-xl sm:text-2xl leading-tight mt-3 mb-3">{currentVideo.title}</h3>
 
-            <div className="flex items-center gap-2 mb-5 text-gray-400 text-sm">
-              <Clock className="w-4 h-4 text-yellow-500" />
+            <div className="flex items-center gap-2 mb-4 nl-mute text-sm">
+              <Clock className="w-4 h-4" />
               <span>{currentVideo.duration}</span>
             </div>
 
             {currentVideo.description && (
-              <p className="text-gray-400 leading-relaxed max-w-2xl">{currentVideo.description}</p>
+              <p className="nl-text2 leading-relaxed max-w-2xl">{currentVideo.description}</p>
             )}
           </div>
         </div>
@@ -64,11 +62,11 @@ export default function BitcoinVideos({ videos = [] }) {
         {/* Curriculum */}
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-semibold uppercase tracking-widest text-gray-400">Curriculum</h3>
-            <span className="text-xs text-gray-500">{videos.length} {videos.length === 1 ? 'module' : 'modules'}</span>
+            <h3 className="text-base">All lessons</h3>
+            <span className="text-sm nl-mute">{videos.length} {videos.length === 1 ? 'module' : 'modules'}</span>
           </div>
 
-          <div className="flex lg:flex-col gap-3 lg:gap-2 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 -mx-6 lg:mx-0 px-6 lg:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex lg:flex-col gap-3 lg:gap-2 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 -mx-4 lg:mx-0 px-4 lg:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {videos.map((video) => {
               const isActive = currentVideo.id === video.id;
               return (
@@ -76,10 +74,10 @@ export default function BitcoinVideos({ videos = [] }) {
                   key={video.id}
                   onClick={() => setActiveVideo(video)}
                   className={`group flex-shrink-0 w-[240px] lg:w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-colors duration-200 ${
-                    isActive ? 'bg-yellow-500/10 border-yellow-500/40' : 'bg-surface border-line hover:border-white/15'
+                    isActive ? 'bg-[var(--nl-soft)] border-[var(--nl-y)]' : 'bg-[var(--nl-card)] border-[var(--nl-line)] hover:border-[var(--nl-line2)]'
                   }`}
                 >
-                  <div className="relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden bg-zinc-900">
+                  <div className="relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden nl-img">
                     {video.thumbnailUrl && (
                       <Image
                         src={video.thumbnailUrl}
@@ -96,8 +94,8 @@ export default function BitcoinVideos({ videos = [] }) {
                     )}
                   </div>
                   <div className="min-w-0">
-                    <h4 className={`text-sm font-medium leading-snug line-clamp-2 ${isActive ? 'text-yellow-500' : 'text-gray-200'}`}>{video.title}</h4>
-                    <div className="flex items-center gap-1.5 text-xs text-gray-500 mt-1">
+                    <h4 className="text-sm font-semibold leading-snug line-clamp-2">{video.title}</h4>
+                    <div className="flex items-center gap-1.5 text-xs nl-mute mt-1">
                       <Clock className="w-3 h-3" />
                       {video.duration}
                     </div>

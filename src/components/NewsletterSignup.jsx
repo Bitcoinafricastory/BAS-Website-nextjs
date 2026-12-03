@@ -41,8 +41,8 @@ export default function NewsletterSignup({ variant = 'full' }) {
       return;
     }
     try {
-      await saveSubscriber(clean, { source: 'newsletter-widget' });
-      setNotice('Subscribed! Welcome to the movement.');
+      await saveSubscriber(clean, { source: variant === 'waitlist' ? 'next-cohort' : 'newsletter-widget' });
+      setNotice(variant === 'waitlist' ? "Thanks. We'll email you when seats open." : 'Subscribed! Welcome to the movement.');
       setEmail('');
     } catch (err) {
       console.error('Newsletter error:', err);
@@ -51,6 +51,22 @@ export default function NewsletterSignup({ variant = 'full' }) {
       setBusy(false);
     }
   };
+
+  // New Look waitlist form (Education page): email only, saved with a source
+  // so the team can see who asked about the next cohort.
+  if (variant === 'waitlist') {
+    return (
+      <>
+        <form onSubmit={handleSubmit} className="flex max-w-[480px] mt-5 p-[5px] rounded-full bg-[var(--nl-card)] border border-[var(--nl-line2)]">
+          <label htmlFor="wl-email" className="sr-only">Your email</label>
+          <input id="wl-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email"
+            className="flex-1 min-w-0 bg-transparent outline-none px-4 text-base" />
+          <button type="submit" disabled={busy} className="nl-btn !min-h-11">{busy ? 'Saving' : 'Tell me'}</button>
+        </form>
+        {notice && <p className="mt-3 text-sm nl-text2" role="status">{notice}</p>}
+      </>
+    );
+  }
 
   // New Look box on the News page: dark panel, white pill form.
   if (variant === 'panel') {

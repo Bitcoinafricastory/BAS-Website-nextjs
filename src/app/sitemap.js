@@ -46,6 +46,7 @@ const staticRoutes = [
   { path: '/subscribe', priority: 0.85, changeFrequency: 'monthly' },
   { path: '/donate', priority: 0.7, changeFrequency: 'monthly' },
   { path: '/contact', priority: 0.6, changeFrequency: 'monthly' },
+  { path: '/share', priority: 0.5, changeFrequency: 'monthly' },
   { path: '/events', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/education', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/about', priority: 0.7, changeFrequency: 'monthly' },

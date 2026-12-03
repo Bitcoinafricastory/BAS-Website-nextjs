@@ -63,7 +63,7 @@ const card = (p) => ({ id: p.id, href: href(p), title: p.title, image: p.image |
 const FAQS = [
   {
     q: 'How do I share my story?',
-    a: 'Send it through Share your story on the News page. Tell us who you are, where you are, and what you are building with Bitcoin.',
+    a: 'Send it through the Share your story page. Tell us who you are, where you are, and what you are building with Bitcoin.',
   },
   {
     q: 'Can I reuse your stories?',
@@ -316,7 +316,7 @@ export default async function HomePage() {
           </div>
           <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-3 w-full sm:w-auto">
             <Link href="/donate" className="nl-btn">Donate in sats</Link>
-            <Link href="/news#share" className="nl-btn2">Share your story</Link>
+            <Link href="/share" className="nl-btn2">Share your story</Link>
           </div>
         </div>
       </section>

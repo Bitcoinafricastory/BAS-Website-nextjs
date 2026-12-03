@@ -5,7 +5,7 @@ import Avatar from '@/components/ui/Avatar';
 import { getAuthorBySlug, getActiveAuthors } from '@/lib/authors';
 import { getArticlesByAuthor } from '@/lib/news';
 import { authorProfileSchema, breadcrumbSchema, resolveImageUrl, jsonLdScript, SITE_URL } from '@/lib/schema';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import { ArrowLeft } from 'lucide-react';
 
 export const revalidate = 300;
 
@@ -72,115 +72,61 @@ export default async function AuthorProfilePage({ params }) {
     author.website && { href: author.website, label: 'Website', icon: <GlobeIcon /> },
   ].filter(Boolean);
 
+  const first = (author.name || '').split(' ')[0];
+
   return (
-    <div className="min-h-screen pt-24 pb-24">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={jsonLdScript(authorProfileSchema(author, articles))}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={jsonLdScript(breadcrumbSchema(crumbs))}
-      />
+    <div className="nl pt-16">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(authorProfileSchema(author, articles))} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(breadcrumbSchema(crumbs))} />
 
-      <div className="max-w-5xl mx-auto px-6">
-        <Breadcrumbs
-          items={[{ name: 'Home', url: '/' }, { name: 'Writers', url: '/authors' }, { name: author.name }]}
-          className="mb-8"
-        />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-8 pb-16 sm:pb-20">
+        <Link href="/authors" className="nl-link !text-sm !font-semibold"><ArrowLeft size={16} /> Writers</Link>
 
-        <div className="flex flex-col sm:flex-row gap-8 items-start mb-16">
-          <Avatar
-            src={author.avatar}
-            name={author.name}
-            size={160}
-            priority
-            className="w-32 h-32 sm:w-40 sm:h-40 flex-shrink-0 rounded-full"
-          />
-          <div className="min-w-0 flex-1">
-            <h1 className="text-[34px] sm:text-5xl lg:text-[56px] font-semibold mb-2">{author.name}</h1>
-            {(author.role || author.location) && (
-              <p className="text-gray-400 text-base sm:text-lg mb-6">
-                {author.role}
-                {author.role && author.location ? ' · ' : ''}
-                {author.location}
-              </p>
-            )}
-            {author.bio && (
-              <p className="text-gray-300 text-base sm:text-lg leading-relaxed max-w-2xl mb-6">
-                {author.bio}
-              </p>
-            )}
-            {socials.length > 0 && (
-              <div className="flex items-center gap-4">
-                {socials.map((s) => (
-                  <a
-                    key={s.label}
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${author.name} on ${s.label}`}
-                    className="flex items-center justify-center w-10 h-10 rounded-full border border-line text-gray-400 hover:text-yellow-500 hover:border-yellow-500 transition-colors"
-                  >
-                    {s.icon}
-                  </a>
-                ))}
-              </div>
-            )}
+        <section className="nl-card p-5 sm:p-8 mt-2 sm:mt-3 flex flex-wrap items-center gap-x-8 gap-y-5">
+          <span className="block w-24 h-24 sm:w-28 sm:h-28 flex-none">
+            <Avatar src={author.avatar} name={author.name} size={112} priority className="nl-av !bg-none !bg-[var(--nl-soft)] rounded-full !w-full !h-full" />
+          </span>
+          <div className="flex-[1_1_420px] min-w-0">
+            <h1 className="text-[28px] sm:text-[40px] leading-[1.1] tracking-[-0.03em]">{author.name}</h1>
+            {(author.role || author.location) && <p className="nl-text2 mt-1">{[author.role, author.location].filter(Boolean).join(' · ')}</p>}
+            {author.bio && <p className="nl-text2 leading-relaxed mt-3 max-w-[64ch]">{author.bio}</p>}
           </div>
-        </div>
-
-        <div className="border-t border-white/[0.08] pt-12">
-          <div className="flex items-baseline justify-between mb-8">
-            <h2 className="text-2xl md:text-3xl font-semibold">
-              Articles by <span className="text-yellow-500">{author.name.split(' ')[0]}</span>
-            </h2>
-            <span className="text-sm text-gray-500">
-              {articles.length} {articles.length === 1 ? 'article' : 'articles'}
-            </span>
-          </div>
-
-          {articles.length === 0 ? (
-            <p className="text-gray-500">No published articles yet.</p>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {articles.map((post) => (
-                <Link
-                  key={post.id}
-                  href={`/news/${post.slug || post.id}`}
-                  className="group bg-surface border border-line rounded-xl overflow-hidden hover:border-yellow-500/50 transition-colors"
-                >
-                  <div className="aspect-video overflow-hidden relative bg-gray-800">
-                    {resolveImageUrl(post.image) && (
-                      <Image
-                        src={resolveImageUrl(post.image)}
-                        alt={post.imageAlt || post.title}
-                        fill
-                        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                        className="object-cover group-hover:scale-110 transition-transform duration-300"
-                      />
-                    )}
-                  </div>
-                  <div className="p-5">
-                    {post.category && (
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-yellow-500">
-                        {post.category}
-                      </span>
-                    )}
-                    <h3 className="font-semibold mt-2 group-hover:text-yellow-500 transition-colors line-clamp-2">
-                      {post.title}
-                    </h3>
-                    {post.date && (
-                      <p className="text-xs text-gray-500 mt-3">
-                        {new Date(post.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
-                      </p>
-                    )}
-                  </div>
-                </Link>
+          {socials.length > 0 && (
+            <div className="flex flex-wrap gap-2.5 w-full sm:w-auto">
+              {socials.map((x) => (
+                <a key={x.label} href={x.href} target="_blank" rel="noopener noreferrer" className="nl-btn2 flex-1 sm:flex-none">
+                  {x.icon} {x.label === 'Website' ? 'Website' : `Follow on ${x.label}`}
+                </a>
               ))}
             </div>
           )}
+        </section>
+
+        <div className="flex items-end justify-between gap-4 mt-10 sm:mt-12 mb-5">
+          <h2 className="nl-h2">Stories by {first}</h2>
+          <span className="nl-mute text-sm">{articles.length} {articles.length === 1 ? 'story' : 'stories'}</span>
         </div>
+
+        {articles.length === 0 ? (
+          <p className="nl-card p-8 nl-mute">No published stories yet.</p>
+        ) : (
+          <div className="grid gap-3 sm:gap-5 grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))]">
+            {articles.map((post) => {
+              const img = resolveImageUrl(post.image);
+              return (
+                <Link key={post.id} href={`/news/${post.slug || post.id}`} className="nl-card nl-hover overflow-hidden flex sm:flex-col items-center sm:items-stretch">
+                  <span className="relative block flex-none nl-img w-24 h-20 m-3 mr-0 rounded-[10px] overflow-hidden sm:m-0 sm:rounded-none sm:w-auto sm:h-[180px]">
+                    {img && <Image src={img} alt={post.imageAlt || post.title} fill sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 96px" className="object-cover" />}
+                  </span>
+                  <span className="flex flex-col gap-1.5 sm:gap-2 p-3 sm:p-[18px] flex-1 min-w-0">
+                    <span className="nl-meta">{post.category && <span>{post.category}</span>}{post.date && <span>{new Date(post.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>}</span>
+                    <b className="nl-title text-[15px] sm:text-[17px] leading-snug">{post.title}</b>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -16,13 +16,11 @@ import {
 import { computeReadingTime, deriveKeyTakeaways, getFaqs, addHeadingIds, extractHeadings, preventHyphenBreaks, normalizeNonBreakingSpaces, sanitizeArticleHtml, addMissingImageAlts } from '@/lib/article-content';
 import { resolveArticleAuthor } from '@/lib/authors';
 import { getEntitiesBySlugs } from '@/lib/entities';
-import ArticleSidebar from '@/components/ArticleSidebar';
-import MobileShareBar from '@/components/MobileShareBar';
-import ArticleTOC from '@/components/ArticleTOC';
-import AuthorFooter from '@/components/AuthorFooter';
+import { ArrowLeft, Plus } from 'lucide-react';
+import ShareButtons from '@/components/ShareButtons';
+import UiAvatar from '@/components/ui/Avatar';
 import BlinkDonateButton from '@/components/BlinkDonateButton';
 import ZapWriterButton from '@/components/ZapWriterButton';
-import MentionedEntities from '@/components/MentionedEntities';
 
 export const revalidate = 300;
 
@@ -83,6 +81,11 @@ export async function generateMetadata({ params }) {
   };
 }
 
+// Falls back to the writer's initial if the photo is missing or fails to load.
+function Avatar({ src, name, size = 48 }) {
+  return <UiAvatar src={src} name={name} size={size} className="nl-av !bg-none !bg-[var(--nl-soft)] rounded-full !w-full !h-full" />;
+}
+
 export default async function BlogPostPage({ params }) {
   const { slug } = await params;
   const post = await getNewsBySlug(slug);
@@ -136,204 +139,177 @@ export default async function BlogPostPage({ params }) {
       : SITE_URL
   }/news/${post.slug || slug}`;
 
+  const authorName = author?.name || post.author || post.authorName || '';
+  const authorHref = author?.slug && !author.isLegacy ? `/authors/${author.slug}` : null;
+  const initials = authorName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const categoryHref = post.category ? `/news/category/${encodeURIComponent(post.category.toLowerCase())}` : '/news';
+  const toc = headings.filter((h) => h.level === 'h2');
+  const firstName = authorName.split(' ')[0];
+
   return (
-    <div className="pt-16 bg-black text-white min-h-screen">
+    <div className="nl pt-16">
       {schemas.map((schema, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(schema)} />
       ))}
 
-      <div className="max-w-3xl xl:max-w-6xl mx-auto px-6 py-8 xl:pr-6">
-        {/* Visible breadcrumb trail (matches breadcrumb schema, aids internal linking) */}
-        <nav aria-label="Breadcrumb" className="text-sm text-gray-400 flex flex-wrap gap-2 items-center">
-          <Link href="/" className="hover:text-yellow-500">Home</Link>
-          <span>/</span>
-          <Link href="/news" className="hover:text-yellow-500">News</Link>
-          {post.category && (
-            <>
-              <span>/</span>
-              <Link href={`/news/category/${encodeURIComponent(post.category.toLowerCase())}`} className="hover:text-yellow-500">{post.category}</Link>
-            </>
-          )}
+      <article className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-8 pb-16 sm:pb-20">
+        {/* Visible trail (matches the breadcrumb schema) */}
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 text-sm font-semibold nl-mute">
+          <Link href="/news" className="nl-link !text-sm !font-semibold"><ArrowLeft size={16} /> News</Link>
+          {post.category && (<><span aria-hidden="true">/</span><Link href={categoryHref} className="hover:text-[var(--nl-ink)]">{post.category}</Link></>)}
         </nav>
-      </div>
 
-      <div className="max-w-3xl xl:max-w-6xl mx-auto px-6 pb-20 xl:grid xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-16">
-        <article className="min-w-0">
-          <div className="mb-6">
-            <span className="inline-block text-sm font-medium text-black bg-yellow-500 px-4 py-2 rounded-full">
-              {post.category}
-            </span>
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl md:text-5xl font-semibold mb-6 leading-tight">{post.title}</h1>
-
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-400 mb-8">
-            {author?.slug && !author.isLegacy ? (
-              <Link href={`/authors/${author.slug}`} className="hover:text-yellow-500 transition-colors">
-                {author.name}
-              </Link>
-            ) : (
-              <span>{post.author || post.authorName}</span>
-            )}
-            <span>·</span>
-            <time dateTime={shownDate?.iso}>{shownDate?.label || ''}</time>
-            <span>·</span>
-            <span>{readingTime}</span>
-          </div>
-
-          {imageUrl && (
-            <div className="mb-10 rounded-xl overflow-hidden">
-              <Image
-                src={imageUrl}
-                alt={post.imageAlt || post.title}
-                width={1200}
-                height={675}
-                priority
-                sizes="(min-width: 1280px) 720px, (min-width: 1024px) 1024px, 100vw"
-                className="w-full h-auto"
-              />
+        <header className="max-w-[900px] mt-2">
+          {post.category && <Link href={categoryHref} className="nl-tag border border-[var(--nl-line)]">{post.category}</Link>}
+          <h1 className="text-[28px] sm:text-[44px] leading-[1.1] tracking-[-0.03em] mt-3 sm:mt-4">{post.title}</h1>
+          {post.excerpt && <p className="nl-text2 text-[17px] sm:text-xl leading-normal mt-3 sm:mt-3.5">{post.excerpt}</p>}
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 mt-5 sm:mt-6 py-4 border-y border-[var(--nl-line)]">
+            <div className="flex items-center gap-3">
+              <span className="block w-11 h-11 flex-none"><Avatar src={author?.avatar} name={authorName} size={44} /></span>
+              <span>
+                {authorHref ? <Link href={authorHref} className="block font-semibold text-[15px] hover:underline">{authorName}</Link> : <b className="block text-[15px]">{authorName}</b>}
+                <span className="nl-meta">
+                  <time dateTime={shownDate?.iso}>{shownDate?.label || ''}</time>
+                  <span>{readingTime}</span>
+                  {post.location && <span>{post.location}</span>}
+                </span>
+              </span>
             </div>
-          )}
-
-          {/* Key Takeaways — AEO-friendly summary block that answer engines love */}
-          {keyTakeaways.length > 0 && (
-            <div className="mb-10 p-6 bg-yellow-500/5 border border-yellow-500/20 rounded-xl">
-              <h2 className="text-lg font-semibold text-yellow-500 mb-4 uppercase tracking-wide">Key Takeaways</h2>
-              <ul className="space-y-2">
-                {keyTakeaways.map((t, i) => (
-                  <li key={i} className="flex gap-3 text-gray-200">
-                    <span className="text-yellow-500 flex-shrink-0">▸</span>
-                    <span>{t}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* Inline Table of Contents — shown only up to lg; on xl+ the sticky
-              sidebar TOC replaces it so the reader doesn't see two. */}
-          <ArticleTOC headings={headings} category={post.category} />
-
-          <div
-            className="article-body mx-auto"
-            dangerouslySetInnerHTML={{ __html: contentWithIds }}
-          />
-
-          {/* Share row for phones/tablets — the sidebar share buttons are hidden below xl. */}
-          <MobileShareBar title={post.title} url={articleShareUrl} />
-
-          {/* Reader tipping. Uses the writer's own Blink username when they've
-              set one in the dashboard, so tips reach the person who did the
-              work; otherwise it falls back to the publication account. */}
-          <div className="mt-12 pt-10 border-t border-white/[0.08] max-w-[68ch] mx-auto">
-            <div id="tip-writer" tabIndex={-1} className="bg-surface border border-line rounded-2xl p-6 sm:p-8 scroll-mt-28 outline-none">
-              <h3 className="text-lg font-semibold mb-2">
-                Found this useful? <span className="text-yellow-500">Tip the writer.</span>
-              </h3>
-              <p className="text-gray-400 text-sm leading-relaxed mb-6">
-                {author?.blinkUsername
-                  ? `Send sats directly to ${author.name} over Lightning. Independent reporting is funded by readers like you.`
-                  : 'Send sats over Lightning to support independent Bitcoin reporting from Africa.'}
-              </p>
-              <BlinkDonateButton
-                username={author?.blinkUsername || 'bitcoin_africa_story'}
-                defaultAmount={1000}
-              />
-            </div>
+            <ShareButtons title={post.title} url={articleShareUrl} />
           </div>
+        </header>
 
-          <ZapWriterButton writerName={author?.blinkUsername ? author.name || '' : ''} />
+        {imageUrl && (
+          <figure className="mt-5 sm:mt-7 -mx-4 sm:mx-0">
+            <Image
+              src={imageUrl}
+              alt={post.imageAlt || post.title}
+              width={1200}
+              height={675}
+              priority
+              sizes="(min-width: 1280px) 1232px, 100vw"
+              className="w-full h-[230px] sm:h-auto sm:max-h-[560px] object-cover sm:rounded-[20px]"
+            />
+            {post.imageCaption && <figcaption className="nl-mute text-[13px] mt-2.5 px-4 sm:px-0">{post.imageCaption}</figcaption>}
+          </figure>
+        )}
 
-          <MentionedEntities entities={mentionedEntities} />
-
-          <AuthorFooter author={author} />
-
-          {/* Reuse notice: our stories are CC BY-SA 4.0 (see /terms#licence). */}
-          <p className="mt-8 text-sm text-gray-400 leading-relaxed">
-            Free to republish under{' '}
-            <a
-              href="https://creativecommons.org/licenses/by-sa/4.0/"
-              rel="license"
-              className="underline underline-offset-2 hover:text-yellow-500 transition-colors duration-200"
-            >
-              CC BY-SA 4.0
-            </a>
-            . Credit Bitcoin Africa Story and the writer, and link back to this page.{' '}
-            <Link href="/terms#licence" className="underline underline-offset-2 hover:text-yellow-500 transition-colors duration-200">
-              How to reuse our work
-            </Link>
-          </p>
-
-          {/* FAQ section — rendered visibly AND emitted as FAQPage schema above */}
-          {faqs.length > 0 && (
-            <div className="mt-12 pt-12 border-t border-white/[0.08]">
-              <h2 className="text-3xl font-semibold mb-8">Frequently Asked <span className="text-yellow-500">Questions</span></h2>
-              <div className="space-y-6">
-                {faqs.map((f, i) => (
-                  <div key={i} className="p-6 bg-surface border border-line rounded-xl">
-                    <h3 className="text-lg font-semibold mb-2">{f.question}</h3>
-                    <p className="text-gray-400 leading-relaxed">{f.answer}</p>
-                  </div>
-                ))}
+        <div className="flex flex-wrap gap-x-16 gap-y-10 mt-8 sm:mt-10">
+          <div className="flex-[999_1_620px] min-w-0 max-w-[760px]">
+            {keyTakeaways.length > 0 && (
+              <div id="key-takeaways" className="nl-soft !border-0 px-[18px] py-4 sm:px-[26px] sm:py-[22px] mb-7 scroll-mt-24">
+                <h2 className="text-[15px] sm:text-[17px] mb-2">Key takeaways</h2>
+                <ul className="list-disc pl-5 text-[15px] sm:text-base leading-relaxed space-y-2">
+                  {keyTakeaways.map((t, i) => <li key={i}>{t}</li>)}
+                </ul>
               </div>
-            </div>
-          )}
-        </article>
+            )}
 
-        <ArticleSidebar
-          headings={headings}
-          category={post.category}
-          title={post.title}
-          // Share links must resolve against the site that's ACTUALLY serving
-          // this article. VERCEL_PROJECT_PRODUCTION_URL is the current
-          // deployment's real URL, with SITE_URL as the fallback — this works
-          // correctly whether this project serves the .vercel.app URL or the
-          // real domain.
-          url={articleShareUrl}
-        />
-      </div>
+            <div className="article-body" dangerouslySetInnerHTML={{ __html: contentWithIds }} />
 
-      {relatedPosts.length > 0 && (
-        <section className="max-w-3xl xl:max-w-6xl mx-auto px-6 pb-20">
-          <div className="pt-12 mt-4 border-t border-white/[0.08]">
-            <h2 className="text-3xl font-semibold mb-8">
-              Related <span className="text-yellow-500">Articles</span>
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {relatedPosts.map((relatedPost) => (
-                <Link
-                  key={relatedPost.id}
-                  href={`/news/${relatedPost.slug || relatedPost.id}`}
-                  className="group bg-surface border border-line rounded-xl overflow-hidden hover:border-yellow-500 transition-all duration-300"
-                >
-                  <div className="aspect-video overflow-hidden relative bg-gray-800">
-                    {resolveImageUrl(relatedPost.image) && (
-                      <Image
-                        src={resolveImageUrl(relatedPost.image)}
-                        alt={relatedPost.imageAlt || relatedPost.title}
-                        fill
-                        sizes="(min-width: 768px) 33vw, 100vw"
-                        className="object-cover group-hover:scale-110 transition-transform duration-300"
-                      />
-                    )}
-                  </div>
-                  <div className="p-6">
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-medium text-yellow-500 bg-yellow-500/10 px-3 py-1 rounded-full">
-                        {relatedPost.category}
-                      </span>
-                      <span className="text-xs text-gray-400">{computeReadingTime(relatedPost.content, relatedPost.readTime)}</span>
-                    </div>
-                    <h3 className="text-xl font-semibold mb-2 group-hover:text-yellow-500 transition-colors duration-200">
-                      {relatedPost.title}
-                    </h3>
-                  </div>
-                </Link>
-              ))}
-            </div>
+            {faqs.length > 0 && (
+              <section className="mt-10" aria-labelledby="faq-h">
+                <h2 id="faq-h" className="text-2xl mb-4">Questions</h2>
+                <div className="flex flex-col gap-2.5">
+                  {faqs.map((f, i) => (
+                    <details key={i} className="nl-faq" open={i === 0}>
+                      <summary>{f.question}<span className="pm" aria-hidden="true"><Plus size={16} /></span></summary>
+                      <p>{f.answer}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Reader tipping, with the writer's own Blink username when they
+                have one, otherwise the publication account. */}
+            <section id="tip-writer" tabIndex={-1} className="nl-hero !rounded-[20px] mt-8 p-5 sm:p-7 scroll-mt-28 outline-none" aria-labelledby="tip-h">
+              <div className="flex items-center gap-3">
+                <span className="nl-av !bg-[var(--nl-y)] !text-[#111]">{author?.blinkUsername ? initials || '⚡' : '⚡'}</span>
+                <span>
+                  <h2 id="tip-h" className="text-lg">{author?.blinkUsername && firstName ? `Zap ${firstName} for this story` : 'Zap Bitcoin Africa Story'}</h2>
+                  <span className="nl-sub !text-sm">
+                    {author?.blinkUsername ? 'Sats go straight to the writer over Lightning.' : 'Sats over Lightning keep the reporting independent.'}
+                  </span>
+                </span>
+              </div>
+              <div className="mt-5">
+                <BlinkDonateButton username={author?.blinkUsername || 'bitcoin_africa_story'} defaultAmount={1000} />
+              </div>
+            </section>
+
+            <ZapWriterButton writerName={author?.blinkUsername ? authorName : ''} />
+
+            {authorName && (
+              <div className="nl-card flex flex-wrap items-center gap-4 p-5 mt-5">
+                <span className="block w-14 h-14 flex-none"><Avatar src={author?.avatar} name={authorName} size={56} /></span>
+                <span className="flex-1 min-w-[200px]">
+                  <b className="block text-[17px]">{authorName}</b>
+                  {(author?.bio || author?.role) && <span className="nl-text2 text-sm line-clamp-3">{author?.bio || author?.role}</span>}
+                </span>
+                {authorHref && <Link href={authorHref} className="nl-btn2 !min-h-[42px]">All stories</Link>}
+              </div>
+            )}
+
+            <p className="nl-mute text-sm leading-relaxed mt-6">
+              Free to republish under{' '}
+              <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license" className="underline underline-offset-2">CC BY-SA 4.0</a>.
+              {' '}Credit Bitcoin Africa Story and the writer, and link back to this page.{' '}
+              <Link href="/terms#licence" className="underline underline-offset-2">How to reuse our work</Link>
+            </p>
           </div>
-        </section>
-      )}
+
+          <aside className="flex-[1_1_300px] min-w-0 flex flex-col gap-5 lg:sticky lg:top-24 self-start">
+            {toc.length > 2 && (
+              <nav className="nl-card p-5 hidden lg:block" aria-label="In this story">
+                <b className="block text-[15px] mb-2">In this story</b>
+                {keyTakeaways.length > 0 && <a href="#key-takeaways" className="block py-2 pl-3.5 border-l-2 border-[var(--nl-y)] text-sm font-semibold">Key takeaways</a>}
+                {toc.map((h) => (
+                  <a key={h.id} href={`#${h.id}`} className="block py-2 pl-3.5 border-l-2 border-[var(--nl-line)] text-sm nl-text2 hover:text-[var(--nl-ink)]">{h.text}</a>
+                ))}
+              </nav>
+            )}
+            {mentionedEntities.length > 0 && (
+              <div className="nl-card p-5">
+                <b className="block text-[15px] mb-1">In the directory</b>
+                <div className="nl-divide">
+                  {mentionedEntities.map((e) => (
+                    <Link key={e.slug} href={`/directory/${e.slug}`} className="block py-3 text-[15px] font-semibold leading-snug hover:underline decoration-[var(--nl-y)] decoration-2 underline-offset-4">
+                      {e.name}
+                      <small className="block nl-mute text-[13px] font-medium mt-0.5">{[e.type, e.country].filter(Boolean).join(' · ')}</small>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </aside>
+        </div>
+
+        {relatedPosts.length > 0 && (
+          <section className="mt-14 sm:mt-[72px]" aria-labelledby="more-h">
+            <div className="flex items-end justify-between gap-4 mb-4 sm:mb-5">
+              <h2 id="more-h" className="text-[22px] sm:text-[28px] leading-tight">More in {post.category}</h2>
+              <Link href={categoryHref} className="nl-btn2 !min-h-[42px] hidden sm:inline-flex">All {post.category} stories</Link>
+            </div>
+            <div className="grid gap-3 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {relatedPosts.map((rp) => {
+                const img = resolveImageUrl(rp.image);
+                return (
+                  <Link key={rp.id} href={`/news/${rp.slug || rp.id}`} className="nl-card nl-hover overflow-hidden flex sm:block items-center">
+                    <span className="relative block flex-none nl-img w-24 h-20 m-3 mr-0 rounded-[10px] overflow-hidden sm:m-0 sm:rounded-none sm:w-auto sm:h-[190px]">
+                      {img && <Image src={img} alt={rp.imageAlt || rp.title} fill sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 96px" className="object-cover" />}
+                    </span>
+                    <span className="block p-3 sm:p-[18px]">
+                      <b className="nl-title block text-[15px] sm:text-[17px] leading-snug">{rp.title}</b>
+                      <span className="nl-meta mt-1.5 sm:mt-2"><span>{computeReadingTime(rp.content, rp.readTime)}</span></span>
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        )}
+      </article>
     </div>
   );
 }

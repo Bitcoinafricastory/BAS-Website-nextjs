@@ -60,6 +60,7 @@ const companyLinks = [
   { label: 'Writers', href: '/authors' },
   { label: 'Bitcoin Circular Economies', href: '/bitcoin-circular-economies' },
   { label: 'Contact', href: '/contact' },
+  { label: 'Share your story', href: '/share' },
   { label: 'Donate', href: '/donate' },
   { label: 'Search', href: '/search' },
 ];

@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getAllNews } from '@/lib/news';
-import PostsGrid from '@/components/PostsGrid';
+import Image from 'next/image';
+import { ArrowLeft } from 'lucide-react';
 import { breadcrumbSchema, jsonLdScript, SITE_URL } from '@/lib/schema';
 
 export const revalidate = 300;
@@ -43,39 +44,43 @@ export default async function CategoryPage({ params }) {
     { name, url: `${SITE_URL}/news/category/${category}` },
   ];
 
+  const shortDate = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+
   return (
-    <div className="pt-16 bg-black text-white min-h-screen">
+    <div className="nl pt-16">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(breadcrumbSchema(breadcrumbs))} />
 
-      <div className="max-w-7xl mx-auto px-6 py-16">
-        <nav aria-label="Breadcrumb" className="text-sm text-gray-400 flex flex-wrap gap-2 items-center mb-8">
-          <Link href="/" className="hover:text-yellow-500">Home</Link>
-          <span>/</span>
-          <Link href="/news" className="hover:text-yellow-500">News</Link>
-          <span>/</span>
-          <span className="text-gray-200">{name}</span>
-        </nav>
-
-        <h1 className="text-4xl md:text-5xl font-semibold mb-4">
-          {name} <span className="text-yellow-500">Stories</span>
-        </h1>
-        <p className="text-xl text-gray-400 mb-12">
-          The latest {name.toLowerCase()} news and Bitcoin adoption stories from across Africa.
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-8 pb-16 sm:pb-20">
+        <nav aria-label="Breadcrumb"><Link href="/news" className="nl-link !text-sm !font-semibold"><ArrowLeft size={16} /> News</Link></nav>
+        <h1 className="nl-h1 mt-1">{name}</h1>
+        <p className="nl-sub sm:!text-[17px] mt-1.5">
+          {posts.length} {posts.length === 1 ? 'story' : 'stories'}: the latest {name.toLowerCase()} news and Bitcoin adoption stories from across Africa.
         </p>
 
         {posts.length === 0 ? (
-          <p className="text-gray-400">No stories in this category yet. Check back soon.</p>
+          <p className="nl-card p-8 nl-mute mt-8">No stories in this category yet. Check back soon.</p>
         ) : (
-          <PostsGrid posts={posts} />
+          <div className="grid gap-3 sm:gap-5 lg:gap-7 mt-6 sm:mt-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+            {posts.map((p) => (
+              <Link key={p.id} href={`/news/${p.slug || p.id}`} className="nl-card nl-hover overflow-hidden flex sm:flex-col items-center sm:items-stretch">
+                <span className="relative block flex-none nl-img w-24 h-20 m-3 mr-0 rounded-[10px] overflow-hidden sm:m-0 sm:rounded-none sm:w-auto sm:h-auto sm:aspect-[16/9]">
+                  {p.image && <Image src={p.image} alt="" fill sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 96px" className="object-cover" />}
+                </span>
+                <span className="flex flex-col gap-1.5 sm:gap-2.5 p-3 sm:px-[22px] sm:pt-5 sm:pb-[22px] flex-1 min-w-0">
+                  <b className="nl-title text-[15px] sm:text-[19px] leading-snug">{p.title}</b>
+                  {p.excerpt && <span className="hidden sm:[display:-webkit-box] nl-text2 text-sm line-clamp-2">{p.excerpt}</span>}
+                  <span className="nl-meta sm:mt-auto"><span>{shortDate(p.date)}</span>{p.readTime && <span>{p.readTime}</span>}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
         )}
 
-        <div className="mt-16 pt-8 border-t border-white/[0.08]">
-          <h2 className="text-sm font-semibold text-gray-400 mb-4 uppercase tracking-wide">Browse Other Categories</h2>
-          <div className="flex flex-wrap gap-3">
+        <div className="mt-12 pt-8 border-t border-[var(--nl-line)]">
+          <h2 className="text-base mb-3">Other topics</h2>
+          <div className="flex flex-wrap gap-2.5">
             {KNOWN_CATEGORIES.filter((c) => c.toLowerCase() !== category.toLowerCase()).map((c) => (
-              <Link key={c} href={`/news/category/${c.toLowerCase()}`} className="px-4 py-2 bg-surface border border-line rounded-full text-sm text-gray-300 hover:border-yellow-500 hover:text-yellow-500 transition-all">
-                {c}
-              </Link>
+              <Link key={c} href={`/news/category/${c.toLowerCase()}`} className="nl-btn2 !min-h-10 !px-4 !text-sm">{c}</Link>
             ))}
           </div>
         </div>

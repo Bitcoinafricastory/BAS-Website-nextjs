@@ -1,122 +1,34 @@
-'use client';
-
-import { Mail, MapPin, Send, AtSign, MessageCircle } from 'lucide-react';
 import ContactForm from '@/components/ContactForm';
-import NewsletterSignup from '@/components/NewsletterSignup';
 
-const MINIMAL_ICON_SIZE = 18;
+const CHANNELS = [
+  { label: 'Email', note: 'bitcoinafricastory@proton.me', href: 'mailto:bitcoinafricastory@proton.me' },
+  { label: 'X', note: '@btcafricastory', href: 'https://x.com/btcafricastory' },
+  { label: 'Telegram', note: 'Join the community chat', href: 'https://t.me/+KirVlW8gMMtlNDI8' },
+  { label: 'Nostr', note: 'Follow on Primal', href: 'https://primal.net/p/nprofile1qqs0tmrphute79adfe4r3h8qdkdgqw3fz9244238x2ss53lmhft3jug4hhw4r' },
+];
 
 export default function ContactContent() {
   return (
-    <div className="pt-16">
-      <section id="hero" className="pt-16 pb-10 sm:pt-20 sm:pb-12 px-4">
-        <div className="max-w-6xl mx-auto">
-          <h1 className="font-semibold text-white text-[34px] sm:text-5xl lg:text-[56px] leading-[1.05] tracking-tight mb-4 sm:mb-6">
-            Let&rsquo;s <em className="italic text-yellow-500">connect.</em>
-          </h1>
-          <p className="text-gray-400 text-base sm:text-lg leading-relaxed max-w-xl">
-            Have questions about Bitcoin? Want to collaborate? Or just want to say hello? We&rsquo;d love to
-            hear from you.
-          </p>
-        </div>
-      </section>
-
-      <section className="py-12 sm:py-16 px-4">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
-            <div>
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold mb-4 sm:mb-6">
-                Send Us a <span className="text-yellow-500">Message</span>
-              </h2>
-              <ContactForm />
+    <div className="nl pt-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-16 sm:pb-20">
+        <h1 className="nl-h1">Contact us</h1>
+        <p className="nl-sub sm:!text-[17px] mt-1.5">Questions, corrections, stories or partnerships. We reply within 24 to 48 hours.</p>
+        <div className="flex flex-wrap gap-x-12 gap-y-6 mt-6 sm:mt-8">
+          <div className="flex-[999_1_560px] min-w-0"><ContactForm /></div>
+          <aside className="flex-[1_1_320px] min-w-0 flex flex-col gap-4">
+            <div className="nl-card nl-divide px-5 py-1.5">
+              {CHANNELS.map((c) => (
+                <a key={c.label} href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer"
+                  className="block py-3.5 text-[15px] font-semibold hover:underline decoration-[var(--nl-y)] decoration-2 underline-offset-4">
+                  {c.label}<small className="block nl-mute text-[13px] font-medium mt-0.5 break-all">{c.note}</small>
+                </a>
+              ))}
             </div>
-
-            <div>
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold mb-4 sm:mb-6">
-                Other Ways to <span className="text-yellow-500">Reach Us</span>
-              </h2>
-
-              <div className="space-y-4 sm:space-y-6 mb-8 sm:mb-12">
-                <div className="p-3 sm:p-4 md:p-6 bg-surface border border-line hover:border-yellow-500/50 transition-colors duration-300">
-                  <div className="flex items-start">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 bg-yellow-500/10 flex items-center justify-center mr-3 sm:mr-4 flex-shrink-0">
-                      <Mail className="text-yellow-500" size={MINIMAL_ICON_SIZE} />
-                    </div>
-                    <div>
-                      <h3 className="text-base sm:text-lg font-semibold mb-1">Email</h3>
-                      <a href="mailto:bitcoinafricastory@proton.me" className="text-gray-400 hover:text-yellow-500 transition-colors duration-200 text-xs sm:text-sm">
-                        bitcoinafricastory@proton.me
-                      </a>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-3 sm:p-4 md:p-6 bg-surface border border-line hover:border-yellow-500/50 transition-colors duration-300">
-                  <div className="flex items-start">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 bg-yellow-500/10 flex items-center justify-center mr-3 sm:mr-4 flex-shrink-0">
-                      <MapPin className="text-yellow-500" size={MINIMAL_ICON_SIZE} />
-                    </div>
-                    <div>
-                      <h3 className="text-base sm:text-lg font-semibold mb-1">Location</h3>
-                      <p className="text-gray-400 text-xs sm:text-sm">
-                        Operating across Africa<br />Based in Nigeria
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-lg sm:text-xl font-semibold mb-4 sm:mb-6">Connect on Social Media</h3>
-                <div className="space-y-3 sm:space-y-4">
-                  <a href="https://x.com/btcafricastory" target="_blank" rel="noopener noreferrer" className="flex items-center p-3 sm:p-4 bg-surface border border-line hover:border-yellow-500/50 hover:bg-white/[0.03] transition-all duration-300 group">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 bg-yellow-500/10 flex items-center justify-center mr-3 sm:mr-4">
-                      <AtSign className="text-yellow-500" size={MINIMAL_ICON_SIZE} />
-                    </div>
-                    <div>
-                      <div className="text-sm font-semibold group-hover:text-yellow-500 transition-colors duration-200">Twitter / X</div>
-                      <div className="text-xs text-gray-400">Follow for daily Bitcoin insights</div>
-                    </div>
-                  </a>
-
-                  <a href="https://t.me/+KirVlW8gMMtlNDI8" target="_blank" rel="noopener noreferrer" className="flex items-center p-3 sm:p-4 bg-surface border border-line hover:border-yellow-500/50 hover:bg-white/[0.03] transition-all duration-300 group">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 bg-yellow-500/10 flex items-center justify-center mr-3 sm:mr-4">
-                      <Send className="text-yellow-500" size={MINIMAL_ICON_SIZE} />
-                    </div>
-                    <div>
-                      <div className="text-sm font-semibold group-hover:text-yellow-500 transition-colors duration-200">Telegram</div>
-                      <div className="text-xs text-gray-400">Join our community chat</div>
-                    </div>
-                  </a>
-
-                  <a href="https://primal.net/p/nprofile1qqs0tmrphute79adfe4r3h8qdkdgqw3fz9244238x2ss53lmhft3jug4hhw4r" target="_blank" rel="noopener noreferrer" className="flex items-center p-3 sm:p-4 bg-surface border border-line hover:border-yellow-500/50 hover:bg-white/[0.03] transition-all duration-300 group">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 bg-yellow-500/10 flex items-center justify-center mr-3 sm:mr-4">
-                      <MessageCircle className="text-yellow-500" size={MINIMAL_ICON_SIZE} />
-                    </div>
-                    <div>
-                      <div className="text-sm font-semibold group-hover:text-yellow-500 transition-colors duration-200">Nostr</div>
-                      <div className="text-xs text-gray-400">Connect on the decentralized protocol</div>
-                    </div>
-                  </a>
-                </div>
-              </div>
-
-              <div className="mt-6 sm:mt-8 p-3 sm:p-4 bg-yellow-500/10 border border-yellow-500/30">
-                <p className="text-gray-300 text-xs">
-                  <strong className="text-yellow-500">Response Time:</strong> We typically respond within 24-48
-                  hours. For urgent matters, reach out on Twitter or Telegram for faster responses.
-                </p>
-              </div>
-            </div>
-          </div>
+            <div className="nl-card p-5"><b className="block text-[15px]">Based in Lagos, Nigeria</b><span className="nl-text2 text-sm">Reporting and teaching across Africa.</span></div>
+            <p className="nl-meta">Need it fast? X and Telegram get the quickest reply.</p>
+          </aside>
         </div>
-      </section>
-
-      <section className="py-12 sm:py-20 px-4 bg-gradient-to-b from-gray-900/30 to-transparent">
-        <div className="max-w-4xl mx-auto">
-          <NewsletterSignup />
-        </div>
-      </section>
+      </div>
     </div>
   );
 }

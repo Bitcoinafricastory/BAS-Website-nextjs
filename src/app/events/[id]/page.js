@@ -1,9 +1,9 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, Calendar, MapPin, Clock } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Users } from 'lucide-react';
 import { getEventById } from '@/lib/events';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import { getAllNews } from '@/lib/news';
 import { eventSchema, breadcrumbSchema, jsonLdScript, SITE_URL } from '@/lib/schema';
 
 export const revalidate = 300;
@@ -31,123 +31,85 @@ export default async function EventDetailsPage({ params }) {
     { name: event.eventName, url: `${SITE_URL}/events/${id}` },
   ];
 
+  const when = new Date(event.date);
+  const validDate = !Number.isNaN(when.getTime());
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const past = validDate && when < startOfToday;
+  const dateLabel = validDate ? when.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : event.date;
+  const place = event.venue || event.location || (event.format === 'virtual' ? 'Online' : '');
+  const about = event.description || event.details || '';
+
+  // Our stories that mention the event by name (without the year).
+  const key = (event.eventName || '').replace(/\b(19|20)\d{2}\b/g, '').trim().toLowerCase();
+  const coverage = key.length > 5
+    ? (await getAllNews()).filter((p) => `${p.title} ${p.excerpt || ''}`.toLowerCase().includes(key)).slice(0, 4)
+    : [];
+
+  // "Add to calendar" for Google Calendar, as an all-day entry.
+  const ymd = (d) => d.toISOString().slice(0, 10).replace(/-/g, '');
+  const calHref = validDate
+    ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(event.eventName)}&dates=${ymd(when)}/${ymd(new Date(when.getTime() + 86400000))}&location=${encodeURIComponent([place, event.city].filter(Boolean).join(', '))}&details=${encodeURIComponent(`${SITE_URL}/events/${id}`)}`
+    : null;
+
   return (
-    <div className="min-h-screen bg-black text-white pt-24 pb-20">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={jsonLdScript(eventSchema({ ...event, id }))}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={jsonLdScript(breadcrumbSchema(crumbs))}
-      />
-      <div className="relative h-[300px] md:h-[400px] w-full overflow-hidden">
-        {event.banner ? (
-          <>
-            <Image
-              src={event.banner}
-              alt={event.eventName}
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
-          </>
-        ) : (
-          <div className="w-full h-full bg-surface border-b border-white/[0.08] flex items-center justify-center">
-            <span className="text-gray-600 italic">No Banner Image</span>
-          </div>
-        )}
+    <div className="nl pt-16">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(eventSchema({ ...event, id }))} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(breadcrumbSchema(crumbs))} />
 
-        <div className="absolute top-6 left-6 z-10">
-          <Link href="/events" className="flex items-center gap-2 px-4 py-2 bg-black/50 hover:bg-black/70 backdrop-blur-sm rounded-full text-white transition-all border border-gray-700">
-            <ArrowLeft size={18} />
-            <span>Back</span>
-          </Link>
-        </div>
-      </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-8 pb-16 sm:pb-20">
+        <Link href="/events" className="nl-link !text-sm !font-semibold"><ArrowLeft size={16} /> Events</Link>
 
-      <div className="max-w-5xl mx-auto px-6 -mt-20 relative z-10">
-        <Breadcrumbs
-          items={[
-            { name: 'Home', url: '/' },
-            { name: 'Events', url: '/events' },
-            { name: event.eventName },
-          ]}
-          className="mb-4"
-        />
-        <div className="bg-surface border border-line rounded-2xl p-6 md:p-10 shadow-2xl">
-          <div className="flex flex-col md:flex-row gap-8 justify-between items-start">
-            <div className="flex-1">
-              <div className="flex flex-wrap gap-2 mb-4">
-                <span className="px-3 py-1 bg-yellow-500/10 text-yellow-500 text-xs font-bold uppercase tracking-wider rounded-full">
-                  {event.format === 'virtual' ? 'Virtual Event' : 'In-Person Event'}
-                </span>
-                {event.city && (
-                  <span className="px-3 py-1 bg-gray-800 text-gray-400 text-xs font-bold uppercase tracking-wider rounded-full">{event.city}</span>
-                )}
+        <div className="flex flex-wrap gap-x-14 gap-y-8 mt-2 sm:mt-3">
+          <div className="flex-[999_1_640px] min-w-0">
+            <span className={`nl-tag ${past ? '!bg-[var(--nl-raise)]' : '!bg-[#111] !text-[#fad604]'}`}>{past ? 'Past event' : 'Upcoming'}</span>
+            <h1 className="text-[28px] sm:text-[44px] leading-[1.1] tracking-[-0.03em] mt-3">{event.eventName}</h1>
+            <p className="nl-meta !text-[15px] mt-2">
+              <span>{dateLabel}</span>
+              {event.city && <span>{event.city}</span>}
+              <span>{event.format === 'virtual' ? 'Online' : 'In person'}</span>
+            </p>
+            {event.banner && (
+              <div className="relative w-full h-[220px] sm:h-[420px] rounded-[20px] overflow-hidden mt-6 nl-img">
+                <Image src={event.banner} alt={event.eventName} fill priority sizes="(min-width: 1280px) 760px, 100vw" className="object-cover" />
               </div>
-
-              <h1 className="text-3xl md:text-5xl font-semibold text-white mb-6 leading-tight">{event.eventName}</h1>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-gray-300 mb-8">
-                <div className="flex items-center gap-3 p-3 bg-black/30 rounded-lg border border-line">
-                  <div className="w-10 h-10 rounded-full bg-yellow-500/10 flex items-center justify-center text-yellow-500">
-                    <Calendar size={20} />
-                  </div>
-                  <div>
-                    <div className="text-xs text-gray-500 uppercase font-semibold">Date</div>
-                    <div>{event.date}</div>
-                  </div>
+            )}
+            {about && (
+              <>
+                <h2 className="text-[22px] sm:text-[28px] mt-9">About the event</h2>
+                <p className="nl-text2 text-[17px] leading-[1.7] mt-3 max-w-[70ch] whitespace-pre-wrap">{about}</p>
+              </>
+            )}
+            {coverage.length > 0 && (
+              <section className="mt-10" aria-labelledby="cov-h">
+                <h2 id="cov-h" className="text-[22px] sm:text-[28px]">Our coverage</h2>
+                <div className="flex flex-col gap-3 mt-4">
+                  {coverage.map((p) => (
+                    <Link key={p.id} href={`/news/${p.slug || p.id}`} className="nl-card nl-hover flex gap-3.5 p-3 sm:p-3.5 items-center">
+                      <span className="relative w-24 h-[72px] sm:w-[120px] sm:h-[90px] rounded-xl overflow-hidden flex-none nl-img">
+                        {p.image && <Image src={p.image} alt="" fill sizes="120px" className="object-cover" />}
+                      </span>
+                      <span className="min-w-0">
+                        <b className="nl-title block text-[15px] sm:text-base leading-snug">{p.title}</b>
+                        <span className="nl-meta mt-1"><span>{new Date(p.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>{p.readTime && <span>{p.readTime}</span>}</span>
+                      </span>
+                    </Link>
+                  ))}
                 </div>
-
-                <div className="flex items-center gap-3 p-3 bg-black/30 rounded-lg border border-line">
-                  <div className="w-10 h-10 rounded-full bg-yellow-500/10 flex items-center justify-center text-yellow-500">
-                    <Clock size={20} />
-                  </div>
-                  <div>
-                    <div className="text-xs text-gray-500 uppercase font-semibold">Time</div>
-                    <div>{event.time || 'TBA'}</div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 p-3 bg-black/30 rounded-lg border border-line sm:col-span-2">
-                  <div className="w-10 h-10 rounded-full bg-yellow-500/10 flex items-center justify-center text-yellow-500">
-                    <MapPin size={20} />
-                  </div>
-                  <div>
-                    <div className="text-xs text-gray-500 uppercase font-semibold">Location</div>
-                    <div>{event.venue || event.location || 'Online'}</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="w-full md:w-80 shrink-0 space-y-4">
-              <div className="p-6 bg-black/50 border border-line rounded-xl">
-                <h3 className="text-lg font-semibold text-white mb-4">Organized by</h3>
-                <p className="text-yellow-500 font-medium text-lg mb-6">{event.organiser || 'Bitcoin Africa Community'}</p>
-
-                {event.registrationUrl ? (
-                  <a href={event.registrationUrl} target="_blank" rel="noreferrer" className="block w-full py-4 bg-yellow-500 hover:bg-yellow-400 text-black font-extrabold text-center rounded-lg transition-colors shadow-lg shadow-yellow-500/20">
-                    REGISTER NOW
-                  </a>
-                ) : (
-                  <button disabled className="block w-full py-4 bg-gray-800 text-gray-500 font-bold text-center rounded-lg cursor-not-allowed">
-                    Registration Closed
-                  </button>
-                )}
-              </div>
-            </div>
+              </section>
+            )}
           </div>
 
-          <div className="mt-12 pt-10 border-t border-white/[0.08]">
-            <h3 className="text-2xl font-semibold text-white mb-6">About this Event</h3>
-            <div className="prose prose-invert prose-lg max-w-none text-gray-400">
-              <p className="whitespace-pre-wrap leading-relaxed">{event.description || event.details || 'No description provided for this event.'}</p>
+          <aside className="flex-[1_1_340px] min-w-0 lg:sticky lg:top-24 self-start w-full">
+            <div className="nl-card p-5 sm:p-6 flex flex-col gap-4">
+              <div className="flex gap-3.5 items-center"><span className="nl-ico"><Calendar size={20} /></span><span><b className="block">{dateLabel}</b>{event.time && <span className="nl-meta">{event.time}</span>}</span></div>
+              {(place || event.city) && <div className="flex gap-3.5 items-center"><span className="nl-ico"><MapPin size={20} /></span><span><b className="block">{place || event.city}</b>{place && event.city && place !== event.city && <span className="nl-meta">{event.city}</span>}</span></div>}
+              <div className="flex gap-3.5 items-center"><span className="nl-ico"><Users size={20} /></span><span><b className="block">Organised by {event.organiser || 'the organisers'}</b><span className="nl-meta">Registration is run by the organisers</span></span></div>
+              {event.registrationUrl && !past && <a href={event.registrationUrl} target="_blank" rel="noopener noreferrer" className="nl-btn w-full">Register</a>}
+              {calHref && !past && <a href={calHref} target="_blank" rel="noopener noreferrer" className="nl-btn2 w-full">Add to calendar</a>}
             </div>
-          </div>
+            <p className="nl-meta mt-3">We list events but do not run them, unless we say so.</p>
+          </aside>
         </div>
       </div>
     </div>

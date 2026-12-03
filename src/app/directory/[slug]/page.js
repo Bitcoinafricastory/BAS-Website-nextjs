@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { getEntities, getEntityBySlug, getEntityCoverage, normalizeWebsiteUrl, isThinProfile } from '@/lib/entities';
 import { directoryEntitySchema, breadcrumbSchema, jsonLdScript, SITE_URL, resolveImageUrl } from '@/lib/schema';
 import { entityTypeLabel, summarizeBadges, badgeLabel } from '@/lib/entityTypes';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import BlinkDonateButton from '@/components/BlinkDonateButton';
 import { normalizeBlinkUsername, isValidBlinkUsername } from '@/lib/blink';
 
@@ -79,147 +79,148 @@ export default async function DirectoryProfilePage({ params }) {
   const blink = normalizeBlinkUsername(entity.blinkUsername);
   const tipUsername = isValidBlinkUsername(blink) ? blink : '';
 
+  const site = normalizeWebsiteUrl(entity.website);
+  const siteLabel = entity.website ? entity.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : '';
+  const initials = (entity.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const place = [entity.city, entity.country].filter(Boolean).join(', ') || 'Pan-African';
+  const nearby = allEntities
+    .filter((e) => e.slug !== entity.slug && entity.country && e.country === entity.country && !relatedEntities.some((r) => r.slug === e.slug))
+    .slice(0, 4);
+  const facts = [
+    ['Type', entityTypeLabel(entity.type)],
+    ['Country', entity.country],
+    ['City', entity.city],
+    ['Founded', entity.yearFounded],
+    ['Focus', entity.bitcoinFocus],
+    ['Founder', entity.founder],
+  ].filter(([, v]) => v);
+
   return (
-    <div className="pt-24 pb-24 bg-black text-white min-h-screen">
+    <div className="nl pt-16">
       {schemas.map((schema, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(schema)} />
       ))}
 
-      <div className="max-w-4xl mx-auto px-6">
-        <Breadcrumbs items={breadcrumbs.map((b) => ({ name: b.name, url: b.url === SITE_URL ? '/' : b.url.replace(SITE_URL, '') }))} className="mb-6" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-8 pb-16 sm:pb-20">
+        <Link href="/directory" className="nl-link !text-sm !font-semibold"><ArrowLeft size={16} /> Directory</Link>
 
-        <div className="flex gap-5 items-center mb-2">
-          <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 bg-surface border border-line rounded-2xl overflow-hidden">
-            {entity.logo && (
-              <Image src={entity.logo} alt={entity.name} fill sizes="96px" className="object-contain p-3" />
+        <section className="nl-card p-5 sm:p-8 mt-2 sm:mt-3 flex flex-wrap items-center gap-x-8 gap-y-5">
+          <span className="nl-av relative !w-20 !h-20 sm:!w-24 sm:!h-24 !text-[26px] sm:!text-[30px] overflow-hidden">
+            {entity.logo ? <Image src={entity.logo} alt={entity.name} fill sizes="96px" className="object-contain p-2.5 bg-white" /> : initials}
+          </span>
+          <div className="flex-[1_1_380px] min-w-0">
+            <span className="nl-tag !bg-[var(--nl-raise)]">{entityTypeLabel(entity.type)}</span>
+            <h1 className="text-[28px] sm:text-[40px] leading-[1.1] tracking-[-0.03em] mt-2.5">{entity.name}</h1>
+            <p className="nl-meta !text-[15px] mt-1.5"><span>{place}</span>{entity.founder && <span>Founded by {entity.founder}</span>}</p>
+          </div>
+          {(site || entity.socialLinks?.twitter) && (
+            <div className="flex flex-wrap gap-2.5 w-full sm:w-auto">
+              {site && <a href={site} target="_blank" rel="noopener noreferrer" className="nl-btn flex-1 sm:flex-none">Visit {siteLabel.length > 24 ? 'website' : siteLabel}</a>}
+              {entity.socialLinks?.twitter && <a href={entity.socialLinks.twitter} target="_blank" rel="noopener noreferrer" className="nl-btn2 flex-1 sm:flex-none">Follow on X</a>}
+            </div>
+          )}
+        </section>
+
+        <div className="flex flex-wrap gap-x-12 gap-y-8 mt-8">
+          <div className="flex-[999_1_640px] min-w-0">
+            {entity.description && (
+              <>
+                <h2 className="text-[22px] sm:text-[28px]">About</h2>
+                <p className="nl-text2 text-[17px] leading-[1.7] mt-3 max-w-[70ch] whitespace-pre-line">{entity.description}</p>
+              </>
+            )}
+
+            {sortedBadges.length > 0 && (
+              <div className="flex flex-wrap gap-2 mt-6">
+                {sortedBadges.map((b, i) => (
+                  <span key={i} className="inline-flex items-center gap-2 nl-card !rounded-full px-4 py-2 text-[13px] font-semibold">
+                    <CheckCircle2 size={14} className="text-[var(--nl-ok)]" />
+                    {badgeLabel(b.level)}
+                    {(b.dateEarned || b.evidence) && <span className="nl-mute font-medium">{[b.dateEarned, b.evidence].filter(Boolean).join(' · ')}</span>}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {coverage.length > 0 && (
+              <section className="mt-10" aria-labelledby="cov-h">
+                <h2 id="cov-h" className="text-[22px] sm:text-[28px]">In our reporting</h2>
+                <div className="flex flex-col gap-3 mt-4">
+                  {coverage.map((c, i) => {
+                    const inner = (
+                      <>
+                        <span className="relative w-24 h-[72px] sm:w-[120px] sm:h-[90px] rounded-xl overflow-hidden flex-none nl-img">
+                          {c.image && <Image src={c.image} alt="" fill sizes="120px" className="object-cover" />}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="nl-meta"><span className="capitalize">{c.type}</span>{c.date && <span>{c.date}</span>}</span>
+                          <b className="nl-title block text-[15px] sm:text-base leading-snug mt-0.5">{c.title}</b>
+                        </span>
+                      </>
+                    );
+                    const cls = 'nl-card nl-hover flex gap-3.5 p-3 sm:p-3.5 items-center';
+                    return c.external
+                      ? <a key={i} href={c.url} target="_blank" rel="noopener noreferrer" className={cls}>{inner}</a>
+                      : <Link key={i} href={c.url} className={cls}>{inner}</Link>;
+                  })}
+                </div>
+              </section>
+            )}
+
+            {tipUsername && (
+              <section className="nl-hero !rounded-[20px] p-5 sm:p-7 mt-10" aria-labelledby="tip-h">
+                <h2 id="tip-h" className="text-lg">Send sats to {entity.name}</h2>
+                <p className="nl-sub !text-sm mt-1 mb-5 max-w-xl">Tips go straight to {entity.name}&rsquo;s Blink wallet over Lightning. Bitcoin Africa Story doesn&rsquo;t take a cut.</p>
+                <BlinkDonateButton username={tipUsername} defaultAmount={1000} />
+              </section>
+            )}
+
+            {relatedEntities.length > 0 && (
+              <section className="mt-10" aria-labelledby="rel-h">
+                <h2 id="rel-h" className="text-[22px] sm:text-[28px]">Related</h2>
+                <div className="grid gap-3 sm:grid-cols-2 mt-4 max-w-[760px]">
+                  {relatedEntities.map((r) => (
+                    <Link key={r.slug} href={`/directory/${r.slug}`} className="nl-card nl-hover flex items-center gap-3.5 px-[18px] py-4">
+                      <span className="nl-av relative overflow-hidden">
+                        {r.logo ? <Image src={r.logo} alt="" fill sizes="48px" className="object-contain p-1.5 bg-white" /> : (r.name || '?').slice(0, 2).toUpperCase()}
+                      </span>
+                      <span className="min-w-0"><b className="nl-title block">{r.name}</b><span className="nl-meta">{entityTypeLabel(r.type)}</span></span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
             )}
           </div>
-          <div className="min-w-0">
-            <span className="inline-block text-[11px] font-bold uppercase tracking-widest text-yellow-500 bg-yellow-500/10 px-2.5 py-1 rounded-full mb-2">
-              {entityTypeLabel(entity.type)}{entity.country ? ` · ${entity.country}` : ''}
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-semibold leading-tight">{entity.name}</h1>
-          </div>
-        </div>
 
-        {entity.description && (
-          <p className="text-gray-400 text-sm sm:text-base leading-relaxed max-w-xl mt-5 mb-4">{entity.description}</p>
-        )}
-
-        <div className="flex flex-wrap gap-4 text-sm mb-8">
-          {normalizeWebsiteUrl(entity.website) && (
-            <a href={normalizeWebsiteUrl(entity.website)} target="_blank" rel="noopener noreferrer" className="font-semibold hover:text-yellow-500 transition-colors">{entity.website.replace(/^https?:\/\//, '')}</a>
-          )}
-          {entity.socialLinks?.twitter && (
-            <a href={entity.socialLinks.twitter} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-yellow-500 transition-colors">X / Twitter</a>
-          )}
-          {entity.socialLinks?.linkedin && (
-            <a href={entity.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-yellow-500 transition-colors">LinkedIn</a>
-          )}
-          {entity.socialLinks?.telegram && (
-            <a href={entity.socialLinks.telegram} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-yellow-500 transition-colors">Telegram</a>
-          )}
-          {entity.contactEmail && (
-            <a href={`mailto:${entity.contactEmail}`} className="text-gray-400 hover:text-yellow-500 transition-colors">{entity.contactEmail}</a>
-          )}
-        </div>
-
-        {sortedBadges.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-8">
-            {sortedBadges.map((b, i) => (
-              <span key={i} className="inline-flex items-center gap-2 bg-surface border border-line rounded-full px-4 py-2 text-xs font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-yellow-500 flex-shrink-0" />
-                {badgeLabel(b.level)}
-                <span className="text-gray-500 font-normal">
-                  {b.dateEarned}{b.evidence ? ` · ${b.evidence}` : ''}
-                </span>
-              </span>
-            ))}
-          </div>
-        )}
-
-        {(() => {
-          const stats = [
-            entity.yearFounded && { label: 'Founded', value: entity.yearFounded },
-            entity.bitcoinFocus && { label: 'Focus', value: entity.bitcoinFocus },
-            entity.founder && { label: 'Founder', value: entity.founder },
-          ].filter(Boolean);
-          if (stats.length === 0) return null;
-          return (
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-px bg-white/5 border border-line rounded-xl overflow-hidden mb-8">
-              {stats.map((s) => (
-                <div key={s.label} className="bg-surface p-4">
-                  <p className="text-[11px] text-gray-500 uppercase tracking-wide mb-1">{s.label}</p>
-                  <p className="text-sm font-semibold">{s.value}</p>
+          <aside className="flex-[1_1_320px] min-w-0 flex flex-col gap-4">
+            <div className="nl-card nl-divide px-5 py-2">
+              {facts.map(([k, v]) => (
+                <div key={k} className="py-3"><span className="block text-[15px] font-semibold">{k}</span><span className="block nl-mute text-[13px] mt-0.5">{v}</span></div>
+              ))}
+              {site && <div className="py-3"><span className="block text-[15px] font-semibold">Website</span><a href={site} target="_blank" rel="noopener noreferrer" className="block nl-mute text-[13px] mt-0.5 underline break-all">{siteLabel}</a></div>}
+              {(entity.socialLinks?.linkedin || entity.socialLinks?.telegram || entity.contactEmail) && (
+                <div className="py-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] font-semibold">
+                  {entity.socialLinks?.linkedin && <a href={entity.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="underline">LinkedIn</a>}
+                  {entity.socialLinks?.telegram && <a href={entity.socialLinks.telegram} target="_blank" rel="noopener noreferrer" className="underline">Telegram</a>}
+                  {entity.contactEmail && <a href={`mailto:${entity.contactEmail}`} className="underline break-all">{entity.contactEmail}</a>}
                 </div>
-              ))}
+              )}
             </div>
-          );
-        })()}
-
-        {/* Reader tips go straight to the organisation's own Blink wallet. Only
-            shown when they've given us a Blink username. */}
-        {tipUsername && (
-          <div className="bg-surface border border-line rounded-2xl p-6 sm:p-8 mb-8">
-            <h2 className="text-lg font-semibold mb-2">
-              Support {entity.name}. <span className="text-yellow-500">Send sats.</span>
-            </h2>
-            <p className="text-gray-400 text-sm leading-relaxed mb-6 max-w-xl">
-              Tips go straight to {entity.name}&rsquo;s Blink wallet over Lightning. Bitcoin Africa Story doesn&rsquo;t take a cut.
-            </p>
-            <BlinkDonateButton username={tipUsername} defaultAmount={1000} />
-          </div>
-        )}
-
-        {/* Automatic coverage from linked articles/podcasts, merged with manually-added
-            external items (third-party interviews, reports, videos) — shown as a photo-card
-            grid rather than list rows, so multiple pieces of coverage read like a mini archive. */}
-        {coverage.length > 0 && (
-          <div className="mb-8">
-            <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">
-              Coverage · {coverage.length}
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {coverage.map((c, i) => {
-                const content = (
-                  <>
-                    <div className="relative aspect-video bg-gray-800">
-                      {c.image ? (
-                        <Image src={c.image} alt="" fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-gray-500 text-xs font-bold uppercase">{c.type[0]}</div>
-                      )}
-                    </div>
-                    <div className="p-3.5">
-                      <span className="text-[10px] font-bold text-yellow-500 uppercase tracking-wide">{c.type}</span>
-                      <p className="text-sm font-semibold leading-snug mt-1">{c.title}</p>
-                      {c.date && <span className="text-xs text-gray-500 mt-1.5 block">{c.date}</span>}
-                    </div>
-                  </>
-                );
-                const className = 'block bg-surface border border-line rounded-xl overflow-hidden hover:border-yellow-500/40 transition-colors';
-                return c.external ? (
-                  <a key={i} href={c.url} target="_blank" rel="noopener noreferrer" className={className}>{content}</a>
-                ) : (
-                  <Link key={i} href={c.url} className={className}>{content}</Link>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {relatedEntities.length > 0 && (
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">Related</p>
-            <div className="flex gap-2 overflow-x-auto pb-1">
-              {relatedEntities.map((r) => (
-                <Link key={r.slug} href={`/directory/${r.slug}`} className="flex-shrink-0 text-sm px-4 py-2 bg-surface border border-line rounded-full hover:border-yellow-500/50 hover:text-yellow-500 transition-colors whitespace-nowrap">
-                  {r.name} <span className="text-gray-500">({entityTypeLabel(r.type)})</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
+            {nearby.length > 0 && (
+              <div className="nl-card px-5 pt-5 pb-2">
+                <b className="block text-[15px] mb-1">More in {entity.country}</b>
+                <div className="nl-divide">
+                  {nearby.map((n) => (
+                    <Link key={n.slug} href={`/directory/${n.slug}`} className="block py-3 text-[15px] font-semibold leading-snug hover:underline decoration-[var(--nl-y)] decoration-2 underline-offset-4">
+                      {n.name}<small className="block nl-mute text-[13px] font-medium mt-0.5">{entityTypeLabel(n.type)}</small>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+            <p className="nl-meta">Something wrong or out of date? <Link href="/contact" className="font-semibold underline text-[var(--nl-ink)]">Suggest an edit</Link></p>
+          </aside>
+        </div>
       </div>
     </div>
   );

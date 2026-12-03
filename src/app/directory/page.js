@@ -1,6 +1,5 @@
 import { getEntities } from '@/lib/entities';
 import { SITE_URL, entityListSchema, breadcrumbSchema, jsonLdScript } from '@/lib/schema';
-import Breadcrumbs from '@/components/Breadcrumbs';
 import DirectoryExplorer from './DirectoryExplorer';
 
 export const revalidate = 300;
@@ -30,23 +29,23 @@ export default async function DirectoryPage() {
     ]),
   ].filter(Boolean);
 
+  const countries = new Set(entities.map((e) => e.country).filter(Boolean)).size;
+
   return (
-    <div className="min-h-screen pt-24 pb-24">
+    <div className="nl pt-16">
       {schemas.map((schema, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(schema)} />
       ))}
-      <div className="max-w-6xl mx-auto px-6">
-        <Breadcrumbs items={[{ name: 'Home', url: '/' }, { name: 'Directory' }]} className="mb-6" />
-
-        <h1 className="text-[34px] sm:text-5xl lg:text-[56px] font-semibold mb-3">
-          The African Bitcoin <span className="text-yellow-500">Directory</span>
-        </h1>
-        <p className="text-gray-400 mb-4 max-w-2xl text-base sm:text-lg leading-relaxed">
-          Communities, companies, projects, conferences, developers, and people building Bitcoin
-          across the continent. Every trust badge here means our reporters actually did the work —
-          not that someone filled out a form.
-        </p>
-
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-16 sm:pb-20">
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+          <div>
+            <h1 className="nl-h1 !font-normal">The African Bitcoin directory</h1>
+            <p className="nl-sub sm:!text-[17px] mt-1.5">
+              {entities.length} people, companies and communities building Bitcoin{countries ? ` in ${countries} countries` : ''}.
+            </p>
+          </div>
+          <a href="#add" className="nl-btn2 !min-h-11 hidden sm:inline-flex">Add your project</a>
+        </div>
         <DirectoryExplorer entities={entities.map(toListing)} />
       </div>
     </div>
