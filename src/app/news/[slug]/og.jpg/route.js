@@ -1,6 +1,7 @@
 import sharp from 'sharp';
 import { getNewsBySlug } from '@/lib/news';
 import { resolveImageUrl } from '@/lib/schema';
+import { redirectToOwn } from '@/lib/public-file';
 
 export const revalidate = 86400;
 
@@ -38,7 +39,7 @@ export async function GET(request, { params }) {
     if (!source) {
       // No featured image — redirect to the site-wide default rather than
       // returning an error, so the share still shows something branded.
-      return Response.redirect(new URL('/assets/og-image.jpg', request.url), 302);
+      return redirectToOwn('/assets/og-image.jpg');
     }
 
     const upstream = await fetch(source);
@@ -63,6 +64,6 @@ export async function GET(request, { params }) {
     });
   } catch (err) {
     console.warn(`og image for ${slug} failed, falling back:`, err.message);
-    return Response.redirect(new URL('/assets/og-image.jpg', request.url), 302);
+    return redirectToOwn('/assets/og-image.jpg');
   }
 }

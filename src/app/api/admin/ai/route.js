@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import sharp from 'sharp';
 import { RESIZABLE_HOSTS } from '@/lib/image-sizes.mjs';
+import { ownPath, readPublicFile } from '@/lib/public-file';
 import { getDashboardAccess, consumeAiQuota } from '@/lib/admin-auth';
 import { canUseSection, STAFF_AI_DAILY_LIMIT, aiUsageDay } from '@/lib/staff-access';
 import { callClaude, WRITING_MODELS } from '@/lib/claude-api';
@@ -102,22 +103,29 @@ const IMAGE_ALT_INSTRUCTION = `Write alt text for this news photo.
 
 Respond with ONLY a JSON object: {"result": "the alt text"}`;
 
-async function loadImageForClaude(src, origin) {
+async function readImage(src) {
+  const own = ownPath(src);
+  if (own) return readPublicFile(own);
   let url;
   try {
-    url = src.startsWith('/') && !src.startsWith('//') ? new URL(src, origin) : new URL(src);
+    url = new URL(src);
   } catch {
     return null;
   }
-  const allowed = url.origin === origin || (url.protocol === 'https:' && (
+  const allowed = url.protocol === 'https:' && (
     RESIZABLE_HOSTS.includes(url.hostname) || /(^|\.)bitcoinafricastory\.com$/.test(url.hostname)
-  ));
+  );
   if (!allowed) return null;
   const res = await fetch(url, { signal: AbortSignal.timeout(20000) });
-  if (!res.ok) return null;
+  return res.ok ? Buffer.from(await res.arrayBuffer()) : null;
+}
+
+async function loadImageForClaude(src) {
+  const input = await readImage(src);
+  if (!input) return null;
   // Smaller and always JPEG: keeps the request fast and well under the API's
   // image size limit, whatever was uploaded.
-  const jpeg = await sharp(Buffer.from(await res.arrayBuffer()), { failOn: 'none' })
+  const jpeg = await sharp(input, { failOn: 'none' })
     .rotate()
     .resize({ width: 1024, height: 1024, fit: 'inside', withoutEnlargement: true })
     .jpeg({ quality: 80 })
@@ -125,12 +133,12 @@ async function loadImageForClaude(src, origin) {
   return jpeg.toString('base64');
 }
 
-async function describeImage({ apiKey, payload, origin }) {
+async function describeImage({ apiKey, payload }) {
   const src = String(payload?.image || '');
   if (!src) return NextResponse.json({ error: 'This article has no featured image.' }, { status: 400 });
   let data;
   try {
-    data = await loadImageForClaude(src, origin);
+    data = await loadImageForClaude(src);
   } catch (err) {
     console.warn('imageAlt: could not load image', err?.message);
   }
@@ -199,7 +207,7 @@ export async function POST(request) {
   if (!quota.ok) return NextResponse.json({ error: quota.error }, { status: 429 });
 
   if (task === 'imageAlt') {
-    return describeImage({ apiKey, payload, origin: new URL(request.url).origin });
+    return describeImage({ apiKey, payload });
   }
 
   const text = htmlToText(payload?.content);

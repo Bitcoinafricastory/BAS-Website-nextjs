@@ -1,5 +1,6 @@
 import sharp from 'sharp';
 import { ALLOWED_WIDTHS, RESIZABLE_HOSTS } from '@/lib/image-sizes.mjs';
+import { ownPath, readPublicFile, redirectToOwn } from '@/lib/public-file';
 
 // Image resizer used by the custom next/image loader (src/lib/image-loader.js).
 //   /img?url=<encoded source>&w=<width>
@@ -13,35 +14,45 @@ import { ALLOWED_WIDTHS, RESIZABLE_HOSTS } from '@/lib/image-sizes.mjs';
 const MAX_INPUT_BYTES = 20 * 1024 * 1024;
 const QUALITY = 70;
 
-function resolveSource(raw, origin) {
+// { own: "/assets/…" } for our files, { remote: "https://…" } for allowed hosts.
+function resolveSource(raw) {
   if (!raw) return null;
-  if (raw.startsWith('/') && !raw.startsWith('//')) {
-    if (raw.startsWith('/img')) return null;
-    return new URL(raw, origin);
+  if (raw.startsWith('/')) {
+    const own = ownPath(raw);
+    return own && !own.startsWith('/img') ? { own } : null;
   }
   try {
     const url = new URL(raw);
-    if (url.protocol === 'https:' && RESIZABLE_HOSTS.includes(url.hostname)) return url;
+    if (url.protocol === 'https:' && RESIZABLE_HOSTS.includes(url.hostname)) return { remote: url.href };
   } catch {}
   return null;
 }
 
+async function loadSource({ own, remote }) {
+  if (own) {
+    const file = await readPublicFile(own, MAX_INPUT_BYTES);
+    if (!file) throw new Error('not in public');
+    return file;
+  }
+  const upstream = await fetch(remote, { signal: AbortSignal.timeout(15000) });
+  if (!upstream.ok) throw new Error(`upstream ${upstream.status}`);
+  const length = Number(upstream.headers.get('content-length') || 0);
+  if (length > MAX_INPUT_BYTES) throw new Error('too large');
+  const input = Buffer.from(await upstream.arrayBuffer());
+  if (input.length > MAX_INPUT_BYTES) throw new Error('too large');
+  return input;
+}
+
 export async function GET(request) {
-  const { searchParams, origin } = new URL(request.url);
-  const source = resolveSource(searchParams.get('url'), origin);
+  const { searchParams } = new URL(request.url);
+  const source = resolveSource(searchParams.get('url'));
   const width = Number(searchParams.get('w'));
   if (!source || !ALLOWED_WIDTHS.includes(width)) {
     return new Response('Bad request', { status: 400 });
   }
 
   try {
-    const upstream = await fetch(source, { signal: AbortSignal.timeout(15000) });
-    if (!upstream.ok) throw new Error(`upstream ${upstream.status}`);
-    const length = Number(upstream.headers.get('content-length') || 0);
-    if (length > MAX_INPUT_BYTES) throw new Error('too large');
-    const input = Buffer.from(await upstream.arrayBuffer());
-    if (input.length > MAX_INPUT_BYTES) throw new Error('too large');
-
+    const input = await loadSource(source);
     const output = await sharp(input, { failOn: 'none' })
       .rotate()
       .resize({ width, withoutEnlargement: true })
@@ -54,13 +65,13 @@ export async function GET(request) {
         'Content-Length': String(output.length),
         // Firebase URLs change when a photo is replaced, so a long cache is
         // safe for them. Our own files keep their name, so cache those less.
-        'Cache-Control': source.origin === origin
+        'Cache-Control': source.own
           ? 'public, max-age=86400, s-maxage=2592000, stale-while-revalidate=86400'
           : 'public, max-age=31536000, s-maxage=31536000, immutable',
       },
     });
   } catch (err) {
-    console.warn('img resize failed, redirecting to original:', source.href, err?.message);
-    return Response.redirect(source.href, 302);
+    console.warn('img resize failed, redirecting to original:', source.own || source.remote, err?.message);
+    return source.own ? redirectToOwn(source.own) : Response.redirect(source.remote, 302);
   }
 }
