@@ -54,6 +54,17 @@ const nextConfig = {
       },
     ];
   },
+  // One address for the whole site: bitcoinafricastory.com (no www) sends
+  // visitors and search engines to the same page on www, permanently, so
+  // Google sees one copy of each page. Matches the Host header, and the
+  // forwarded host in case the hosting proxy rewrites Host.
+  async redirects() {
+    const to = 'https://www.bitcoinafricastory.com/:path*';
+    return [
+      { source: '/:path*', has: [{ type: 'host', value: 'bitcoinafricastory\\.com' }], destination: to, permanent: true },
+      { source: '/:path*', has: [{ type: 'header', key: 'x-forwarded-host', value: 'bitcoinafricastory\\.com' }], destination: to, permanent: true },
+    ];
+  },
   // Markdown twins: agents fetch /news/{slug}.md, which Next can't express as a
   // route folder (a dynamic segment can't carry a literal .md suffix), so the
   // public URL is rewritten onto the handler that generates it.
