@@ -37,6 +37,8 @@ sed "s#^#https://$HOST#" /tmp/urls | xargs -P 10 -I{} curl -sk -m 60 --resolve "
 echo "Most memory used: $(( $(systemctl show -p MemoryPeak --value bas-website) / 1048576 )) MB"
 
 [[ "$(curl -s -m 10 -o /dev/null -w '%{http_code} %{redirect_url}' -H "Host: $HOST" http://127.0.0.1/news)" == "301 https://$HOST/news" ]] || fail "http doesn't go to https"
+[[ "$(curl -sk -m 10 --resolve bitcoinafricastory.com:443:127.0.0.1 -o /dev/null -w '%{http_code} %{redirect_url}' https://bitcoinafricastory.com/news)" == "308 https://$HOST/news" ]] || fail "the address without www doesn't go to www"
+[[ "$(curl -sk -m 10 --resolve studio.bitcoinafricastory.com:443:127.0.0.1 -o /dev/null -w '%{http_code}' https://studio.bitcoinafricastory.com/)" == 502 ]] || fail "the studio address isn't set up"
 curl -sk -m 10 https://127.0.0.1/ -o /dev/null && fail "answers to unknown names"
 
 # A broken build must be refused, with the working one put back.
