@@ -8,7 +8,9 @@ BUILD="$(readlink -f "$1")"; SHA=$2
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOST=www.bitcoinafricastory.com
 fail() { echo "FAILED: $*"; sudo journalctl -u bas-website --no-pager -n 40; exit 1; }
-get() { curl -sk -m 30 --resolve "$HOST:443:127.0.0.1" "$@"; }
+# setup.sh puts HTTPS on port 8443 here; the addresses stay the real ones.
+HERE_TLS=(--connect-to ::127.0.0.1:8443)
+get() { curl -sk -m 30 "${HERE_TLS[@]}" "$@"; }
 code() { get -o /dev/null -w '%{http_code}' "https://$HOST$1"; }
 
 sudo BAS_CI=1 "$HERE/setup.sh"
@@ -31,15 +33,15 @@ grep -qi '^x-cache: HIT' <<< "$headers" || fail "photos aren't kept in the cache
 get "https://$HOST/news" > /tmp/news.html
 grep -oE '/(img\?url=|news/[^"/ ]+/)[^" ]+w=[0-9]+' /tmp/news.html | sed 's/&amp;/\&/g' | sort -u | shuf -n 150 --random-source=<(yes) > /tmp/urls
 echo "$(wc -l < /tmp/urls) photos in the burst"
-sed "s#^#https://$HOST#" /tmp/urls | xargs -P 10 -I{} curl -sk -m 60 --resolve "$HOST:443:127.0.0.1" -o /dev/null -w '%{http_code}\n' '{}' | sort | uniq -c
+sed "s#^#https://$HOST#" /tmp/urls | xargs -P 10 -I{} curl -sk -m 60 "${HERE_TLS[@]}" -o /dev/null -w '%{http_code}\n' '{}' | sort | uniq -c
 [[ "$(code /)" == 200 ]] || fail "the site didn't survive the burst"
 [[ "$(systemctl show -p NRestarts --value bas-website)" == 0 ]] || fail "the site restarted during the burst"
 echo "Most memory used: $(( $(systemctl show -p MemoryPeak --value bas-website) / 1048576 )) MB"
 
 [[ "$(curl -s -m 10 -o /dev/null -w '%{http_code} %{redirect_url}' -H "Host: $HOST" http://127.0.0.1/news)" == "301 https://$HOST/news" ]] || fail "http doesn't go to https"
-[[ "$(curl -sk -m 10 --resolve bitcoinafricastory.com:443:127.0.0.1 -o /dev/null -w '%{http_code} %{redirect_url}' https://bitcoinafricastory.com/news)" == "308 https://$HOST/news" ]] || fail "the address without www doesn't go to www"
-[[ "$(curl -sk -m 10 --resolve studio.bitcoinafricastory.com:443:127.0.0.1 -o /dev/null -w '%{http_code}' https://studio.bitcoinafricastory.com/)" == 502 ]] || fail "the studio address isn't set up"
-curl -sk -m 10 https://127.0.0.1/ -o /dev/null && fail "answers to unknown names"
+[[ "$(curl -sk -m 10 "${HERE_TLS[@]}" -o /dev/null -w '%{http_code} %{redirect_url}' https://bitcoinafricastory.com/news)" == "308 https://$HOST/news" ]] || fail "the address without www doesn't go to www"
+[[ "$(curl -sk -m 10 "${HERE_TLS[@]}" -o /dev/null -w '%{http_code}' https://studio.bitcoinafricastory.com/)" == 502 ]] || fail "the studio address isn't set up"
+curl -sk -m 10 https://127.0.0.1:8443/ -o /dev/null && fail "answers to unknown names"
 
 # A broken build must be refused, with the working one put back.
 mkdir -p /tmp/broken/.next && echo 'process.exit(1)' > /tmp/broken/server.js && tar -czf /tmp/broken.tar.gz -C /tmp/broken .

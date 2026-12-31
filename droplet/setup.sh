@@ -126,6 +126,11 @@ step "Starting the web server"
 rm -f /etc/nginx/sites-enabled/default
 install -m 644 "$HERE/nginx.conf" /etc/nginx/conf.d/bas.conf
 nginx -t
+if [[ -n "$CI" ]]; then
+  # Some of GitHub's machines already use port 443 for their own network program.
+  sed -i -E 's/^( *listen (\[::\]:)?)443 /\18443 /' /etc/nginx/conf.d/bas.conf
+  nginx -t
+fi
 systemctl daemon-reload
 systemctl enable -q nginx bas-website bas-studio
 systemctl restart nginx
