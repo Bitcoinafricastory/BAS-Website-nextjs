@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Gets the HTTPS certificate (the padlock) for a site from Let's Encrypt.
+#   bas-cert website dns   before the domain points here: shows two records to
+#                          add at Namecheap, so the site never goes down
+#   bas-cert website web   after the domain points here: from then on it
+#                          renews by itself
+set -euo pipefail
+case "${1:-}" in
+  website) names=(-d bitcoinafricastory.com -d www.bitcoinafricastory.com) ;;
+  studio)  names=(-d studio.bitcoinafricastory.com) ;;
+  *) echo "Use: bas-cert website|studio dns|web"; exit 1 ;;
+esac
+case "${2:-}" in
+  dns) how=(--manual --preferred-challenges dns) ;;
+  web) how=(--webroot -w /var/www/acme --force-renewal) ;;
+  *) echo "Use: bas-cert website|studio dns|web"; exit 1 ;;
+esac
+certbot certonly "${how[@]}" "${names[@]}" --cert-name "bas-$1" --deploy-hook "systemctl reload nginx"
+ln -sfn "/etc/letsencrypt/live/bas-$1" "/etc/bas/tls/$1"
+nginx -t -q && systemctl reload nginx
+echo "The padlock for the $1 is ready."
+[[ "$2" == web ]] || echo "Once the domain points to this server, run: bas-cert $1 web"

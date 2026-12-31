@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import sharp from 'sharp';
+import sharp from '@/lib/sharp';
 import { RESIZABLE_HOSTS } from '@/lib/image-sizes.mjs';
 import { ownPath, readPublicFile } from '@/lib/public-file';
 import { getDashboardAccess, consumeAiQuota } from '@/lib/admin-auth';

@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Installs the newest build of a site, and goes back to the old one if the new
+# one doesn't start. Runs every two minutes (bas-update.timer).
+#   bas-update                      check both sites
+#   bas-update website              check one
+#   bas-update website --file x.tar.gz --sha <commit>   install a local build
+set -euo pipefail
+
+declare -A REPO=([website]=BAS-Website-nextjs [studio]=BAS-Studio)
+declare -A PORT=([website]=3000 [studio]=3001)
+OWNER=Bitcoinafricastory
+APPS=/opt/bas
+KEEP=3
+
+exec 9>/run/bas-update.lock
+flock -n 9 || exit 0
+TMP="$(mktemp -d /opt/bas/tmp.XXXXXX)"
+trap 'rm -rf "$TMP"' EXIT
+
+healthy() { # port
+  local i
+  for i in $(seq 1 45); do
+    [[ "$(curl -s -o /dev/null -m 5 -w '%{http_code}' "http://127.0.0.1:$1/")" == 200 ]] && return 0
+    sleep 1
+  done
+  return 1
+}
+
+install_build() { # site sha tarball
+  local site=$1 sha=$2 tarball=$3 dir="$APPS/$1" old=""
+  local release="$dir/releases/$sha"
+  [[ -L "$dir/current" ]] && old="$(readlink -f "$dir/current")"
+  rm -rf "$release"
+  mkdir -p "$release"
+  tar -xzf "$tarball" -C "$release" --no-same-owner || { echo "$site: couldn't unpack (is the disk full?)"; rm -rf "$release"; return 1; }
+  [[ -f "$release/server.js" ]] || { echo "$site: this build has no server.js"; rm -rf "$release"; return 1; }
+  # The site refreshes its own pages, so its user may write there and nowhere else.
+  chown -R "bas-$site:bas-$site" "$release/.next"
+  ln -sfn "$release" "$dir/current.new" && mv -Tf "$dir/current.new" "$dir/current"
+  systemctl restart "bas-$site" || true
+  if healthy "${PORT[$site]}"; then
+    echo "$site: now running $sha"
+    rm -f "$dir/failed"
+    # Keep the last few builds, never the running one.
+    ls -1dt "$dir"/releases/* | tail -n +$((KEEP + 1)) | while read -r d; do
+      [[ "$d" == "$release" ]] || rm -rf "$d"
+    done
+    return 0
+  fi
+  echo "$site: $sha didn't start"
+  echo "$sha" > "$dir/failed" # don't try this one again
+  if [[ -n "$old" && -d "$old" && "$old" != "$release" ]]; then
+    ln -sfn "$old" "$dir/current.new" && mv -Tf "$dir/current.new" "$dir/current"
+    systemctl restart "bas-$site" || true
+    healthy "${PORT[$site]}" && echo "$site: went back to $(basename "$old")"
+    rm -rf "$release"
+  fi
+  return 1
+}
+
+check() { # site
+  local site=$1 dir="$APPS/$1" sha sum have=""
+  local base="https://github.com/$OWNER/${REPO[$site]}/releases/download/droplet"
+  # No build published yet, or GitHub is unreachable: try again next time.
+  curl -fsSL -m 30 -o "$TMP/latest" "$base/latest.txt" 2>/dev/null || return 0
+  read -r sha sum < "$TMP/latest" || true
+  [[ "$sha" =~ ^[0-9a-f]{40}$ && "$sum" =~ ^[0-9a-f]{64}$ ]] || { echo "$site: unreadable latest.txt"; return 1; }
+  [[ -L "$dir/current" ]] && have="$(basename "$(readlink -f "$dir/current")")"
+  [[ "$sha" == "$have" ]] && return 0
+  [[ -f "$dir/failed" && "$(cat "$dir/failed")" == "$sha" ]] && return 0
+  curl -fsSL -m 300 -o "$TMP/$site.tar.gz" "$base/build-$sha.tar.gz" || { echo "$site: download failed"; return 1; }
+  echo "$sum  $TMP/$site.tar.gz" | sha256sum -c --quiet - || { echo "$site: the download is damaged"; return 1; }
+  install_build "$site" "$sha" "$TMP/$site.tar.gz"
+}
+
+if [[ "${2:-}" == "--file" ]]; then
+  [[ -n "${REPO[$1]:-}" && "${4:-}" == "--sha" && "${5:-}" =~ ^[0-9a-f]{40}$ ]] || { echo "See the top of this file for how to use it."; exit 1; }
+  install_build "$1" "$5" "$3"
+  exit
+fi
+status=0
+for site in ${1:-website studio}; do
+  [[ -n "${REPO[$site]:-}" ]] || { echo "Unknown site: $site"; exit 1; }
+  check "$site" || status=1
+done
+exit $status

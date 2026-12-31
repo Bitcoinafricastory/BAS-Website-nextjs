@@ -2,6 +2,9 @@ import { DEVICE_SIZES, IMAGE_SIZES } from './src/lib/image-sizes.mjs';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The droplet runs a self-contained copy of the site, built on GitHub (see
+  // droplet/README.md). Other hosts keep using a normal `next start`.
+  ...(process.env.BUILD_STANDALONE ? { output: 'standalone', outputFileTracingRoot: import.meta.dirname } : {}),
   // Don't advertise the framework in an x-powered-by header.
   poweredByHeader: false,
   // Remote images.

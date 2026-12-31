@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
-import sharp from 'sharp';
+import sharp from '@/lib/sharp';
 import { getDashboardAccess, consumeAiQuota } from '@/lib/admin-auth';
 import { canUseSection, STAFF_AI_DAILY_LIMIT, aiUsageDay } from '@/lib/staff-access';
 import { callClaude, EXTRACTION_MODELS } from '@/lib/claude-api';

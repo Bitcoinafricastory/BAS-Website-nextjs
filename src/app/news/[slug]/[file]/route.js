@@ -1,4 +1,4 @@
-import sharp from 'sharp';
+import sharp from '@/lib/sharp';
 import { ALLOWED_WIDTHS } from '@/lib/image-sizes.mjs';
 import { getNewsBySlug } from '@/lib/news';
 import { resolveImageUrl } from '@/lib/schema';

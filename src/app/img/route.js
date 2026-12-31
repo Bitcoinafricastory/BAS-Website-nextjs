@@ -1,4 +1,4 @@
-import sharp from 'sharp';
+import sharp from '@/lib/sharp';
 import { ALLOWED_WIDTHS, RESIZABLE_HOSTS } from '@/lib/image-sizes.mjs';
 import { ownPath, readPublicFile, redirectToOwn } from '@/lib/public-file';
 
