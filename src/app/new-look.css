@@ -209,6 +209,23 @@ textarea.nl-input { min-height: 132px; resize: vertical; line-height: 1.5; }
 .nl-scroll::-webkit-scrollbar { display: none; }
 .nl-scroll > * { scroll-snap-align: start; }
 
+/* Home hero photo: fades into the panel (at the bottom on phones, from the
+   left and bottom on laptops) so the words and figures stay readable. */
+.nl-herophoto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--nl-hero) 2%, color-mix(in srgb, var(--nl-hero) 78%, transparent) 18%, transparent 46%); }
+@media (min-width: 1024px) {
+  .nl-herophoto::after { background: linear-gradient(to right, var(--nl-hero) 1%, color-mix(in srgb, var(--nl-hero) 88%, transparent) 8%, color-mix(in srgb, var(--nl-hero) 55%, transparent) 20%, transparent 42%), linear-gradient(to top, var(--nl-hero) 6%, color-mix(in srgb, var(--nl-hero) 70%, transparent) 24%, transparent 50%); }
+}
+/* A hairline so pictures with a white background still have an edge */
+.nl-edge::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid color-mix(in srgb, var(--nl-ink) 10%, transparent); pointer-events: none; }
+/* Pictures ease in slightly on hover */
+.nl-zoom img { transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.nl-zoom:hover img { transform: scale(1.04); }
+/* What we do: photo on top, fading into the card */
+.nl-photo { position: relative; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; border-radius: 20px; background: var(--nl-hero) padding-box; color: #fff; border: 1px solid var(--nl-hero-border); }
+.nl-photo > .pic { position: absolute; inset: 0 0 auto; height: 62%; overflow: hidden; }
+.nl-photo > .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--nl-hero), transparent 55%); }
+@media (prefers-reduced-motion: reduce) { .nl-zoom img { transition: none; } .nl-zoom:hover img { transform: none; } }
+
 /* Site header */
 .nl-head { background: var(--nl-card); color: var(--nl-ink); border-bottom: 1px solid var(--nl-line); color-scheme: var(--nl-scheme); }
 .nl-head a.nav { position: relative; display: inline-flex; align-items: center; height: 64px; font-size: 15px; font-weight: 500; }
