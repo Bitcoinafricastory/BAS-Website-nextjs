@@ -255,8 +255,38 @@ textarea.nl-input { min-height: 132px; resize: vertical; line-height: 1.5; }
 .nl-cert img { display: block; width: 100%; height: auto; }
 /* The hair braider's story: a QR code being scanned */
 .nl-scan { background: var(--nl-y); color: #111; }
-@keyframes nl-beam { 0%, 100% { transform: translateY(-20px); } 50% { transform: translateY(20px); } }
-@media (prefers-reduced-motion: no-preference) { .nl-scan .beam { animation: nl-beam 3.2s ease-in-out infinite; } }
+.nl-scan .tick { opacity: 0; }
+.nl-scan .paid { opacity: 0; padding: 9px 16px; border-radius: 999px; background: #111; color: #fff; font-size: 15px; font-weight: 600; }
+@keyframes nl-beam { 0%, 52%, 100% { transform: translateY(-20px); opacity: 1; } 13%, 39% { transform: translateY(20px); opacity: 1; } 26% { transform: translateY(-20px); } 53%, 94% { transform: translateY(-20px); opacity: 0; } }
+@keyframes nl-code { 0%, 50%, 92%, 100% { opacity: 1; transform: none; } 55%, 87% { opacity: 0; transform: scale(.8); } }
+@keyframes nl-tick { 0%, 54% { opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; } 55% { opacity: 1; stroke-dasharray: 1; stroke-dashoffset: 1; } 63%, 86% { opacity: 1; stroke-dasharray: 1; stroke-dashoffset: 0; } 90%, 100% { opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@keyframes nl-frame { 0%, 54%, 68%, 100% { transform: none; } 59% { transform: scale(1.09); } }
+@keyframes nl-paid { 0%, 57% { opacity: 0; transform: translateX(-14px) scale(.9); } 64%, 86% { opacity: 1; transform: none; } 91%, 100% { opacity: 0; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .nl-scan svg { overflow: visible; } .nl-scan svg * { transform-box: view-box; transform-origin: center; }
+  .nl-scan:not([data-motion="wait"]) :is(.beam, .code, .tick, .frame, .paid) { animation: nl-beam 6s ease-in-out .5s 4; }
+  .nl-scan:not([data-motion="wait"]) .code { animation-name: nl-code; } .nl-scan:not([data-motion="wait"]) .tick { animation-name: nl-tick; }
+  .nl-scan:not([data-motion="wait"]) .frame { animation-name: nl-frame; } .nl-scan:not([data-motion="wait"]) .paid { animation-name: nl-paid; }
+}
+/* One dot for each student who answered; the ones who said yes light up in turn */
+.nl-dots { display: grid; grid-template-columns: repeat(25, 1fr); gap: 5px; }
+.nl-dots i { aspect-ratio: 1; border-radius: 999px; background: var(--nl-line2); }
+.nl-dots i[data-yes] { background: var(--nl-y); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14); }
+@keyframes nl-dot { from { background: var(--nl-line2); transform: scale(.5); } 60% { transform: scale(1.35); } }
+[data-motion="in"] .nl-dots i[data-yes] { animation: nl-dot .45s ease-out calc(.25s + var(--i) * 46ms) backwards; }
+/* What they use it for: each icon acts out its own line */
+.nl-act { flex: none; display: grid; place-items: center; overflow: hidden; width: 48px; height: 48px; border-radius: 999px; background: var(--nl-y); color: #111; }
+@keyframes nl-pop { from { transform: scale(0); } 70% { transform: scale(1.12); } }
+@keyframes nl-drop { 0% { transform: translateY(-46px); } 45% { transform: translateY(3px); } 62% { transform: translateY(-8px); } 80%, 100% { transform: none; } }
+@keyframes nl-swing { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(-38deg); } 38% { transform: rotate(28deg); } 60% { transform: rotate(-16deg); } 80% { transform: rotate(8deg); } }
+@keyframes nl-drive { 0% { transform: translateX(-46px); } 55% { transform: translateX(4px) rotate(3deg); } 72% { transform: translateX(-1px) rotate(-2deg); } 100% { transform: none; } }
+@keyframes nl-tip { 0%, 100% { transform: none; } 20%, 50% { transform: rotate(-32deg) translateY(-3px); } 72% { transform: rotate(8deg); } }
+@keyframes nl-fly { 0% { transform: none; } 15% { transform: translate(-4px, 4px); } 45% { transform: translate(44px, -44px); } 46% { transform: translate(-44px, 44px); } 85% { transform: translate(2px, -2px); } 100% { transform: none; } }
+@keyframes nl-buzz { 0%, 60%, 100% { transform: none; } 8%, 24%, 40% { transform: rotate(-14deg); } 16%, 32%, 48% { transform: rotate(14deg); } }
+[data-motion="in"] > .nl-act { animation: nl-pop .5s cubic-bezier(.3, 1.4, .5, 1) .1s backwards; }
+[data-motion="in"] > .nl-act svg { animation: nl-drop 1.3s ease-in-out .5s 2 backwards; }
+[data-motion="in"] > [data-act="swing"] svg { animation-name: nl-swing; transform-origin: 15% 15%; } [data-motion="in"] > [data-act="drive"] svg { animation-name: nl-drive; }
+[data-motion="in"] > [data-act="tip"] svg { animation-name: nl-tip; } [data-motion="in"] > [data-act="fly"] svg { animation-name: nl-fly; } [data-motion="in"] > [data-act="buzz"] svg { animation-name: nl-buzz; }
 /* The feedback wall: rows on phones, columns on laptops. See FeedbackWall.jsx. */
 .nl-wall { --gap: 12px; display: grid; gap: var(--gap); margin: 0 -16px; }
 .nl-wall .lane { overflow: hidden; padding-bottom: 1px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
@@ -306,15 +336,26 @@ textarea.nl-input { min-height: 132px; resize: vertical; line-height: 1.5; }
   .nl-wall[data-open] ul { padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
   .nl-wall[data-open] li, .nl-wall[data-open] li[data-long] { width: auto; }
 }
-/* A dark band across the page, with the years along a line */
+/* A dark band across the page, with the years along a line. --p (0 to 1) draws
+   the line, --l is how far it has got through one year, --o through one cohort. */
 .nl-band { background: #0b0b0b; color: #fff; }
-.nl-years { list-style: none; margin: 0; padding: 0; display: grid; gap: 36px; }
-.nl-years > li { position: relative; margin-left: 6px; padding-left: 26px; border-left: 2px solid #33333a; }
-.nl-years > li::before { content: ""; position: absolute; left: -8px; top: 14px; width: 14px; height: 14px; border-radius: 999px; background: var(--nl-y); }
+.nl-years { --p: 1; position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 40px; }
+.nl-years::before, .nl-years::after { content: ""; position: absolute; left: 6px; top: 14px; bottom: 0; width: 2px; background: #33333a; }
+.nl-years::after { background: var(--nl-y); transform: scaleY(var(--p)); transform-origin: 0 0; }
+.nl-years > li { --l: clamp(0, var(--p) * 3 - var(--i), 1); position: relative; padding-left: 32px; }
+.nl-years > li::before { content: ""; position: absolute; z-index: 1; left: 0; top: 14px; width: 14px; height: 14px; border-radius: 999px; background: var(--nl-y); background: color-mix(in srgb, var(--nl-y) calc(clamp(0, var(--l) * 8, 1) * 100%), #55555e); box-shadow: 0 0 0 calc(var(--l) * 6px) rgba(250, 215, 5, .2); transform: scale(calc(.6 + clamp(0, var(--l) * 8, 1) * .4)); }
+.nl-years .yr { background: linear-gradient(90deg, #fff calc(var(--l) * 130%), #3d3d45 calc(var(--l) * 130% + 1px)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+.nl-years p { opacity: calc(.4 + var(--l) * .6); }
+.nl-years .coh { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 15px; color: #a5a5ad; }
+.nl-years .coh > span { margin-right: 4px; }
+.nl-years .coh i { --o: clamp(0, var(--l) * (var(--m) + 1) - var(--k), 1); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; font-style: normal; font-weight: 600; background: var(--nl-y); color: #111; background: color-mix(in srgb, var(--nl-y) calc(var(--o) * 100%), #1d1d21); color: color-mix(in srgb, #111 calc(var(--o) * 100%), #8d8d96); transform: scale(calc(.82 + var(--o) * .18)); }
 @media (min-width: 640px) {
   .nl-years { grid-template-columns: repeat(3, 1fr); gap: 0; }
-  .nl-years > li { margin-left: 0; padding: 44px 32px 0 0; border-left: 0; border-top: 2px solid #33333a; }
-  .nl-years > li::before { left: 0; top: -8px; }
+  .nl-years::before, .nl-years::after { left: 0; right: 0; top: 0; bottom: auto; width: auto; height: 2px; }
+  .nl-years::after { transform: scaleX(var(--p)); }
+  .nl-years > li { padding: 44px 32px 0 0; }
+  .nl-years > li::before { top: -6px; }
+  .nl-years .coh { margin-top: 22px; } .nl-years .coh i { width: 38px; height: 38px; }
 }
 :root[data-theme="dark"] .nl-band { background: #141417; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nl-band { background: #141417; } }
@@ -322,9 +363,35 @@ textarea.nl-input { min-height: 132px; resize: vertical; line-height: 1.5; }
 /* About: the question lights up word by word (--p from ScrollMotion) */
 .nl-ask { --p: 1; }
 .nl-ask span { color: var(--nl-ink); color: color-mix(in srgb, var(--nl-ink) calc(clamp(0, var(--p) * (var(--n) + 1) - var(--i), 1) * 100%), var(--nl-line2)); }
-/* About: a big year beside its milestones, which stays while they scroll by */
-.nl-year { display: block; padding: 24px 0 14px; font-size: 64px; line-height: 1; font-weight: 500; letter-spacing: -.055em; color: var(--nl-y); }
-@media (min-width: 1024px) { .nl-year { position: sticky; top: 72px; align-self: start; padding: 32px 0; font-size: 136px; } }
+/* About: a big year beside its milestones, which stays while they scroll by and
+   fills with yellow. The line runs down the milestones (--p) and, from tablets
+   up, a branch draws out to each one as the line gets there (data-on). */
+.nl-grew { --gap: 26px; }
+.nl-year { --p: 1; display: block; width: fit-content; padding: 24px .08em 18px 0; font-size: 64px; line-height: 1; font-weight: 500; letter-spacing: -.055em; background: linear-gradient(to top, var(--nl-y) calc(var(--p) * 100%), #34343b calc(var(--p) * 100% + 1px)) content-box; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.nl-grew ul { --p: 1; position: relative; list-style: none; margin: 0; padding: 0 0 44px var(--gap); display: grid; gap: 28px 40px; align-content: start; }
+.nl-grew ul::before, .nl-grew ul::after { content: ""; position: absolute; left: 6px; top: 8px; bottom: 0; width: 2px; background: #33333a; }
+.nl-grew ul::after { background: var(--nl-y); transform: scaleY(var(--p)); transform-origin: top; }
+.nl-grew ul > li { position: relative; transition: opacity .5s; }
+.nl-grew ul > li::before { content: ""; position: absolute; z-index: 1; left: calc(7px - var(--gap) - 6px); top: 8px; width: 12px; height: 12px; border-radius: 999px; background: var(--nl-y); transition: background-color .3s, transform .45s cubic-bezier(.3, 1.8, .5, 1); }
+.nl-grew ul > li > * { transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.nl-grew ul > li[data-on="0"] { opacity: .38; }
+.nl-grew ul > li[data-on="0"]::before { background: #55555e; transform: scale(.6); }
+.nl-grew ul > li[data-on="0"] > * { transform: translateX(14px); }
+@media (min-width: 640px) {
+  .nl-grew { --gap: 40px; }
+  .nl-grew ul { grid-template-columns: 1fr 1fr; gap: 40px; padding-bottom: 72px; }
+  .nl-grew ul::before, .nl-grew ul::after { top: 0; }
+  .nl-grew ul > li { padding-top: 22px; }
+  .nl-grew ul > li::before { top: -5px; }
+  .nl-grew ul > li:nth-child(even)::before { display: none; }
+  .nl-grew ul > li::after { content: ""; position: absolute; top: 0; left: calc(7px - var(--gap)); right: -40px; height: 2px; background: var(--nl-y); transform-origin: left; transition: transform .55s cubic-bezier(.5, 0, .2, 1); }
+  .nl-grew ul > li:nth-child(even)::after { left: 0; right: 0; }
+  .nl-grew ul > li[data-on="0"]::after { transform: scaleX(0); }
+  .nl-grew ul > li:nth-child(even) { transition-delay: .3s; } .nl-grew ul > li:nth-child(even)::after { transition-delay: .5s; }
+  .nl-grew ul > li:nth-child(even) > * { transition-delay: .3s; }
+}
+@media (min-width: 1024px) { .nl-year { position: sticky; top: 72px; align-self: start; padding: 0 .08em 32px 0; font-size: 136px; } .nl-grew ul { padding-bottom: 112px; } .nl-grew:last-child ul { padding-bottom: 24px; } }
+@media (prefers-reduced-motion: reduce) { .nl-grew ul > li, .nl-grew ul > li::before, .nl-grew ul > li::after, .nl-grew ul > li > * { transition: none; } }
 /* About: one bar split by where donations went, on yellow */
 .nl-split { display: flex; gap: 4px; height: 56px; }
 .nl-split i { flex-basis: 0; background: #111; border-radius: 6px; }

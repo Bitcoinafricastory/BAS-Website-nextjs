@@ -57,10 +57,11 @@ const PLACES = [
   { title: 'At meetups', text: 'The teaching started at small meetups in Nigeria. In 2025 we hosted more than 10 events.', image: '/assets/research.webp', alt: 'People at a Bitcoin Africa Story meetup' },
 ];
 
+// [year, what happened, the diploma cohorts taught that year]
 const YEARS = [
-  ['2024', 'Started teaching Bitcoin in Nigeria, then ran our first two online cohorts. 20 students graduated and were rewarded in sats.'],
-  ['2025', 'Ran Cohorts 3 to 6. More than 60 people signed up for Cohort 4 with no paid ads. Launched Bitcoin Ikorodu, now led by a graduate.'],
-  ['2026', 'Ran Cohorts 7 and 8. Cohort 8 moved to the new four-module diploma, with six guest teachers joining from five countries.'],
+  ['2024', 'Started teaching Bitcoin in Nigeria, then ran our first two online cohorts. 20 students graduated and were rewarded in sats.', [1, 2]],
+  ['2025', 'Ran Cohorts 3 to 6. More than 60 people signed up for Cohort 4 with no paid ads. Launched Bitcoin Ikorodu, now led by a graduate.', [3, 4, 5, 6]],
+  ['2026', 'Ran Cohorts 7 and 8. Cohort 8 moved to the new four-module diploma, with six guest teachers joining from five countries.', [7, 8]],
 ];
 
 // Everything below is from the end of course form, answered by 50 students of
@@ -70,12 +71,12 @@ const YEARS = [
 const USED = { yes: 28, of: 50 };
 const BRAIDER = 'I am a hair braider and I’ve started accepting sats as a form of payment in my business. I have a QR code on the wall and customers can make payment by just scanning it.';
 const USES = [
-  { Icon: ShoppingBasket, text: 'To buy groceries from Pick n Pay.', who: 'Cohort 4' },
-  { Icon: Tag, text: 'I now receive Bitcoin as payments for my goods.', who: 'Cohort 4' },
-  { Icon: Bus, text: 'Paying fare, buying airtime.', who: 'Cohort 5' },
-  { Icon: CupSoda, text: 'I spent some sats to buy a bottle of Coke at one of our merchant’s tuckshop.', who: 'Cohort 4' },
-  { Icon: Send, text: 'Yes I have, for cross border payments.', who: 'Cohort 3' },
-  { Icon: Smartphone, text: 'I have been able to top up my mobile with data and airtime using the Bitcoin Lightning Network.', who: 'Cohort 7' },
+  { Icon: ShoppingBasket, act: 'drop', text: 'To buy groceries from Pick n Pay.', who: 'Cohort 4' },
+  { Icon: Tag, act: 'swing', text: 'I now receive Bitcoin as payments for my goods.', who: 'Cohort 4' },
+  { Icon: Bus, act: 'drive', text: 'Paying fare, buying airtime.', who: 'Cohort 5' },
+  { Icon: CupSoda, act: 'tip', text: 'I spent some sats to buy a bottle of Coke at one of our merchant’s tuckshop.', who: 'Cohort 4' },
+  { Icon: Send, act: 'fly', text: 'Yes I have, for cross border payments.', who: 'Cohort 3' },
+  { Icon: Smartphone, act: 'buzz', text: 'I have been able to top up my mobile with data and airtime using the Bitcoin Lightning Network.', who: 'Cohort 7' },
 ];
 
 const H2 = 'text-[26px] sm:text-[40px] leading-[1.1] !tracking-[-0.03em]';
@@ -201,26 +202,36 @@ export default async function EducationPage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-28" aria-labelledby="use-h">
         <div data-rise className="flex flex-wrap items-end justify-between gap-x-12 gap-y-4 mb-6 sm:mb-10">
           <h2 id="use-h" className="text-[30px] sm:text-[40px] lg:text-[52px] leading-[1.06] !tracking-[-0.035em]">They use it in real life</h2>
-          <p className="flex items-center gap-4 max-w-[430px]">
-            <b className="flex-none text-[40px] sm:text-[56px] leading-none !font-medium tracking-[-0.05em]">{USED.yes}<span className="nl-mute text-[.55em] tracking-[-0.02em]"> of {USED.of}</span></b>
-            <span className="nl-text2 text-[15px] sm:text-base leading-snug">students told us they had used Bitcoin in real life by the end of their course.</span>
-          </p>
+          <div className="w-full max-w-[430px]">
+            <p className="flex items-center gap-4">
+              <b className="flex-none text-[40px] sm:text-[56px] leading-none !font-medium tracking-[-0.05em]"><span data-count className="inline-block min-w-[1.14em]">{USED.yes}</span><span className="nl-mute text-[.55em] tracking-[-0.02em]"> of {USED.of}</span></b>
+              <span className="nl-text2 text-[15px] sm:text-base leading-snug">students told us they had used Bitcoin in real life by the end of their course.</span>
+            </p>
+            <span aria-hidden="true" className="nl-dots mt-4">{Array.from({ length: USED.of }, (_, i) => <i key={i} data-yes={i < USED.yes ? '' : undefined} style={{ '--i': i }} />)}</span>
+          </div>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-x-16 gap-y-3">
           <figure data-rise className="nl-scan m-0 rounded-[24px] sm:rounded-[28px] p-6 sm:p-10 flex flex-col justify-between gap-8 sm:gap-10">
-            <svg viewBox="0 0 64 64" aria-hidden="true" className="w-16 h-16 sm:w-[88px] sm:h-[88px]" fill="none" stroke="currentColor" strokeWidth="4">
-              <path d="M4 18V8a4 4 0 0 1 4-4h10M46 4h10a4 4 0 0 1 4 4v10M60 46v10a4 4 0 0 1-4 4H46M18 60H8a4 4 0 0 1-4-4V46" strokeLinecap="round" />
-              <path d="M17 17h10v10H17zM37 17h10v10H37zM17 37h10v10H17z" strokeLinejoin="round" />
-              <path d="M37 37h4M47 37v4M37 47h4M45 47h2" strokeLinecap="round" />
-              <path className="beam" d="M9 32h46" strokeLinecap="round" />
-            </svg>
+            {/* The code is scanned, then paid. */}
+            <span aria-hidden="true" className="flex items-center gap-5">
+              <svg viewBox="0 0 64 64" className="w-[76px] h-[76px] sm:w-[112px] sm:h-[112px]" fill="none" stroke="currentColor" strokeWidth="4">
+                <path className="frame" d="M4 18V8a4 4 0 0 1 4-4h10M46 4h10a4 4 0 0 1 4 4v10M60 46v10a4 4 0 0 1-4 4H46M18 60H8a4 4 0 0 1-4-4V46" strokeLinecap="round" />
+                <g className="code">
+                  <path d="M17 17h10v10H17zM37 17h10v10H37zM17 37h10v10H17z" strokeLinejoin="round" />
+                  <path d="M37 37h4M47 37v4M37 47h4M45 47h2" strokeLinecap="round" />
+                </g>
+                <path className="beam" d="M9 32h46" strokeLinecap="round" />
+                <path className="tick" d="M19 33l9 9 18-20" pathLength="1" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span className="paid">Paid in sats</span>
+            </span>
             <blockquote className="text-[22px] sm:text-[30px] leading-[1.28] tracking-[-0.025em] font-medium">{BRAIDER}</blockquote>
             <figcaption><b className="block text-[15px] sm:text-[17px]">Hair braider, Cohort 4</b><span className="text-sm sm:text-[15px]">End of course feedback</span></figcaption>
           </figure>
-          <ul data-stagger className="list-none m-0 p-0 flex flex-col justify-between">
-            {USES.map(({ Icon, text, who }) => (
-              <li key={text} className="flex items-start gap-4 sm:gap-5 py-4 sm:py-[18px] border-b border-[var(--nl-line2)] last:border-b-0">
-                <span aria-hidden="true" className="flex-none grid place-items-center w-11 h-11 rounded-full bg-[var(--nl-soft)] text-[var(--nl-accent-fg)]"><Icon size={20} /></span>
+          <ul className="list-none m-0 p-0 flex flex-col justify-between">
+            {USES.map(({ Icon, act, text, who }) => (
+              <li key={text} data-rise className="flex items-start gap-4 sm:gap-5 py-4 sm:py-[18px] border-b border-[var(--nl-line2)] last:border-b-0">
+                <span aria-hidden="true" data-act={act} className="nl-act"><Icon size={24} /></span>
                 <span className="text-[16px] sm:text-[18px] leading-snug pt-0.5">{text}<span className="block nl-mute text-sm mt-1">{who} student</span></span>
               </li>
             ))}
@@ -307,14 +318,16 @@ export default async function EducationPage() {
         </Carousel>
       )}
 
-      {/* ===== Year by year: a dark band across the page ===== */}
+      {/* ===== Year by year: a line runs from 2024 to today, and the cohorts light
+          up as it passes ===== */}
       <section className="nl-band mt-16 sm:mt-28 py-14 sm:py-24" aria-labelledby="years-h">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <h2 data-rise id="years-h" className={H2}>Our teaching, year by year</h2>
-          <ol data-stagger className="nl-years mt-8 sm:mt-14">
-            {YEARS.map(([year, text]) => (
-              <li key={year}>
-                <b className="block text-[44px] sm:text-[64px] lg:text-[88px] leading-none !font-medium tracking-[-0.05em]">{year}</b>
+          <ol data-path className="nl-years mt-8 sm:mt-14">
+            {YEARS.map(([year, text, cohorts], i) => (
+              <li key={year} style={{ '--i': i }}>
+                <b className="yr block w-fit text-[44px] sm:text-[64px] lg:text-[88px] leading-none !font-medium tracking-[-0.05em]">{year}</b>
+                <span aria-hidden="true" className="coh" style={{ '--m': cohorts.length }}><span>Cohorts</span>{cohorts.map((c, k) => <i key={c} style={{ '--k': k }}>{c}</i>)}</span>
                 <p className="text-[#c9c9ce] text-[15px] sm:text-[17px] leading-relaxed mt-3 sm:mt-5 max-w-[36ch]">{text}</p>
               </li>
             ))}

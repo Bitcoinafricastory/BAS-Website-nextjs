@@ -135,17 +135,18 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* ===== Our story: the year stays put while its milestones go by ===== */}
+      {/* ===== Our story: the year stays put and fills with yellow while a line
+          runs down its milestones and branches out to each one ===== */}
       <section className="nl-band mt-20 sm:mt-32 py-16 sm:py-28" aria-labelledby="story-h">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <h2 data-rise id="story-h" className={H2}>How it grew</h2>
           <ol className="list-none m-0 p-0 mt-8 sm:mt-16">
             {YEARS.map(([year, items]) => (
-              <li key={year} className="lg:grid lg:grid-cols-[38%_1fr] border-t border-[#33333a] pb-10 sm:pb-16">
-                <b className="nl-year">{year}</b>
-                <ul data-stagger className="list-none m-0 p-0 grid sm:grid-cols-2 gap-x-10 gap-y-7 sm:gap-y-10 pt-1 lg:pt-10">
+              <li key={year} className="nl-grew lg:grid lg:grid-cols-[38%_1fr]">
+                <b data-path className="nl-year">{year}</b>
+                <ul data-path>
                   {items.map(([title, text]) => (
-                    <li key={title}>
+                    <li key={title} data-stop>
                       <b className="block text-[19px] sm:text-[22px] leading-snug tracking-[-0.02em] font-semibold">{title}</b>
                       <p className="text-[#c9c9ce] text-[15px] sm:text-[17px] leading-relaxed mt-1.5">{text}</p>
                     </li>
