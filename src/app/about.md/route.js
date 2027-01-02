@@ -43,13 +43,14 @@ opportunity.
 
 ## Milestones
 
-- **2024** — Started teaching Bitcoin to local communities in Nigeria; reached our
+- **2024** — Started teaching Bitcoin to local communities in Nigeria; did community
+  outreach in Ikorodu, Lagos; reached our
   first 100 students; extended programs to Ghana, Kenya, and South Africa.
-- **2025** — Built a network of 300+ community members; ran 6 online Bitcoin
-  Diplomas; hosted 10+ Bitcoin events; launched Bitcoin Ikorodu.
+- **2025** — Built a network of 300+ community members; ran four online Bitcoin
+  Diploma cohorts; hosted many meetups and other Bitcoin events; launched Bitcoin Ikorodu.
 - **2026** — Published 100 stories; mapped 100+ African Bitcoin communities,
   companies, and builders in our directory; launched the Bitcoin Africa Story
-  Podcast; ran Bitcoin Diploma cohort 8; hosted live education sessions and
+  Podcast; ran Bitcoin Diploma cohorts 7 and 8; hosted more meetups, live education sessions and
   grassroots-focused X Spaces; Bitcoin Ikorodu grew to 6+ merchants; opened our stories and podcast
   under CC BY-SA 4.0.
 

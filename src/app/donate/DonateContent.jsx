@@ -2,6 +2,7 @@
 
 // Donate page in the BAS New Look. The ways to pay are unchanged: the Geyser
 // widget (Lightning), our BTCPay Server button, and the static QR code.
+import { LEDGER, LEDGER_PERIOD, LEDGER_TOTAL } from '@/lib/ledger';
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -11,17 +12,6 @@ const tabs = [
   { id: 'geyser', label: 'Lightning' },
   { id: 'btcpay', label: 'BTCPay' },
   { id: 'info', label: 'QR code' },
-];
-
-// Real allocation from the published ledger (May 2024 to December 2025).
-// Every number here must match the linked spreadsheet.
-const LEDGER = [
-  { label: 'Education and training', pct: 31, amount: 659 },
-  { label: 'Transport and connectivity', pct: 22, amount: 460 },
-  { label: 'Operations and admin', pct: 20, amount: 425 },
-  { label: 'Community events', pct: 16, amount: 350 },
-  { label: 'Merchant onboarding', pct: 6, amount: 130 },
-  { label: 'Platform fees', pct: 5, amount: 101 },
 ];
 
 const BTCPAY_CSS = `
@@ -125,8 +115,8 @@ export default function DonateContent({ verifiedCount = 0 }) {
         <div className="nl-card p-5 sm:p-8 flex flex-wrap gap-x-14 gap-y-6">
           <div className="flex-[1_1_300px]">
             <h2 id="ledger-h" className="nl-h2">Where every sat has gone</h2>
-            <p className="nl-sub mt-1.5">May 2024 to December 2025, published line by line.</p>
-            <b className="block text-[32px] mt-5">$2,125.43</b>
+            <p className="nl-sub mt-1.5">{LEDGER_PERIOD}, published line by line.</p>
+            <b className="block text-[32px] mt-5">{LEDGER_TOTAL}</b>
             <span className="nl-meta">Total received</span>
             <div className="flex flex-wrap gap-2.5 mt-5">
               <a href="https://docs.google.com/spreadsheets/d/1I_9NWBWiHGnb11ncG-q0Et5-k0lKT6v9IFTBZQ8tdjM/edit?usp=sharing" target="_blank" rel="noopener noreferrer" className="nl-btn2">Full line-by-line report</a>

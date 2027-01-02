@@ -319,6 +319,24 @@ textarea.nl-input { min-height: 132px; resize: vertical; line-height: 1.5; }
 :root[data-theme="dark"] .nl-band { background: #141417; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nl-band { background: #141417; } }
 
+/* About: the question lights up word by word (--p from ScrollMotion) */
+.nl-ask { --p: 1; }
+.nl-ask span { color: var(--nl-ink); color: color-mix(in srgb, var(--nl-ink) calc(clamp(0, var(--p) * (var(--n) + 1) - var(--i), 1) * 100%), var(--nl-line2)); }
+/* About: a big year beside its milestones, which stays while they scroll by */
+.nl-year { display: block; padding: 24px 0 14px; font-size: 64px; line-height: 1; font-weight: 500; letter-spacing: -.055em; color: var(--nl-y); }
+@media (min-width: 1024px) { .nl-year { position: sticky; top: 72px; align-self: start; padding: 32px 0; font-size: 136px; } }
+/* About: one bar split by where donations went, on yellow */
+.nl-split { display: flex; gap: 4px; height: 56px; }
+.nl-split i { flex-basis: 0; background: #111; border-radius: 6px; }
+.nl-split i:first-child { border-radius: 18px 6px 6px 18px; } .nl-split i:last-child { border-radius: 6px 18px 18px 6px; }
+.nl-splitkey i { flex: none; width: 14px; height: 14px; border-radius: 4px; background: #111; }
+.nl-split i:nth-child(2), .nl-splitkey li:nth-child(2) i { opacity: .8; } .nl-split i:nth-child(3), .nl-splitkey li:nth-child(3) i { opacity: .62; }
+.nl-split i:nth-child(4), .nl-splitkey li:nth-child(4) i { opacity: .46; } .nl-split i:nth-child(5), .nl-splitkey li:nth-child(5) i { opacity: .32; }
+.nl-split i:nth-child(6), .nl-splitkey li:nth-child(6) i { opacity: .2; }
+@media (min-width: 640px) { .nl-split { height: 88px; } }
+@keyframes nl-fill { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.nl-split[data-motion="in"] { animation: nl-fill 1.3s cubic-bezier(.2, .7, .2, 1) backwards !important; }
+
 /* Motion. The states come from ScrollMotion, which does nothing when the
    device asks for less motion. */
 @keyframes nl-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
