@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, Clock } from 'lucide-react';
-import { getAllEducationPrograms, getEducationProgramById } from '@/lib/education';
+import { getAllEducationPrograms, getEducationProgramById, isClosedCohort, LAST_FINISHED_COHORT } from '@/lib/education';
 import { courseSchema, breadcrumbSchema, jsonLdScript, SITE_URL } from '@/lib/schema';
 import { normalizeNonBreakingSpaces, sanitizeArticleHtml } from '@/lib/article-content';
 
@@ -35,6 +35,8 @@ export default async function EducationProgramDetailsPage({ params }) {
   const program = await getEducationProgramById(id);
   if (!program) notFound();
 
+  const closed = isClosedCohort(program);
+
   const crumbs = [
     { name: 'Home', url: `${SITE_URL}/` },
     { name: 'Education', url: `${SITE_URL}/education` },
@@ -43,10 +45,12 @@ export default async function EducationProgramDetailsPage({ params }) {
 
   return (
     <div className="nl pt-16 pb-20">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={jsonLdScript(courseSchema({ ...program, description: program.desc }))}
-      />
+      {!closed && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={jsonLdScript(courseSchema({ ...program, description: program.desc }))}
+        />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={jsonLdScript(breadcrumbSchema(crumbs))}
@@ -88,7 +92,14 @@ export default async function EducationProgramDetailsPage({ params }) {
             </div>
           ) : null}
 
-          {program.link && (
+          {closed && (
+            <div className="border-t border-[var(--nl-line2)] pt-6">
+              <p className="text-lg font-semibold">This cohort has finished.</p>
+              <p className="nl-text2 mt-1 mb-5">Cohort {LAST_FINISHED_COHORT + 1} starts in 2027. Leave your email and we will write when seats open.</p>
+              <Link href="/education#join" className="nl-btn w-full sm:w-auto">Join Cohort {LAST_FINISHED_COHORT + 1}</Link>
+            </div>
+          )}
+          {!closed && program.link && (
             <a
               href={program.link}
               target="_blank"

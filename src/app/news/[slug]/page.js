@@ -16,8 +16,8 @@ import {
 import { computeReadingTime, deriveKeyTakeaways, getFaqs, addHeadingIds, extractHeadings, preventHyphenBreaks, normalizeNonBreakingSpaces, sanitizeArticleHtml, addMissingImageAlts } from '@/lib/article-content';
 import { resolveArticleAuthor } from '@/lib/authors';
 import { getEntitiesBySlugs } from '@/lib/entities';
-import { ArrowLeft, Plus } from 'lucide-react';
-import ShareButtons from '@/components/ShareButtons';
+import { ArrowLeft, Plus, Zap } from 'lucide-react';
+import ShareButtons, { ShareButton } from '@/components/ShareButtons';
 import UiAvatar from '@/components/ui/Avatar';
 import BlinkDonateButton from '@/components/BlinkDonateButton';
 import ZapWriterButton from '@/components/ZapWriterButton';
@@ -160,14 +160,13 @@ export default async function BlogPostPage({ params }) {
         </nav>
 
         <header className="max-w-[900px] mt-2">
-          {post.category && <Link href={categoryHref} className="nl-tag border border-[var(--nl-line)]">{post.category}</Link>}
-          <h1 className="text-[28px] sm:text-[44px] leading-[1.1] tracking-[-0.03em] mt-3 sm:mt-4">{post.title}</h1>
+          <h1 className="text-[28px] sm:text-[44px] leading-[1.1] tracking-[-0.03em] mt-1 sm:mt-2">{post.title}</h1>
           {post.excerpt && <p className="nl-text2 text-[17px] sm:text-xl leading-normal mt-3 sm:mt-3.5">{post.excerpt}</p>}
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 mt-5 sm:mt-6 py-4 border-y border-[var(--nl-line)]">
-            <div className="flex items-center gap-3">
-              <span className="block w-11 h-11 flex-none"><Avatar src={author?.avatar} name={authorName} size={44} /></span>
-              <span>
-                {authorHref ? <Link href={authorHref} className="block font-semibold text-[15px] hover:underline">{authorName}</Link> : <b className="block text-[15px]">{authorName}</b>}
+          <div className="flex items-center justify-between gap-x-4 sm:gap-x-6 mt-5 sm:mt-6 py-4 border-y border-[var(--nl-line)]">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <span className="block w-14 h-14 sm:w-16 sm:h-16 flex-none"><Avatar src={author?.avatar} name={authorName} size={64} /></span>
+              <span className="min-w-0">
+                {authorHref ? <Link href={authorHref} className="block font-semibold text-base sm:text-[17px] hover:underline">{authorName}</Link> : <b className="block text-base sm:text-[17px]">{authorName}</b>}
                 <span className="nl-meta">
                   <time dateTime={shownDate?.iso}>{shownDate?.label || ''}</time>
                   <span>{readingTime}</span>
@@ -175,7 +174,9 @@ export default async function BlogPostPage({ params }) {
                 </span>
               </span>
             </div>
-            <ShareButtons title={post.title} url={articleShareUrl} />
+            {/* Phones: one Share button here, the full row after the story */}
+            <span className="sm:hidden flex-none"><ShareButton title={post.title} url={articleShareUrl} /></span>
+            <span className="hidden sm:block flex-none"><ShareButtons title={post.title} url={articleShareUrl} /></span>
           </div>
         </header>
 
@@ -188,7 +189,7 @@ export default async function BlogPostPage({ params }) {
               height={675}
               priority
               sizes="(min-width: 1280px) 1232px, 100vw"
-              className="w-full h-[230px] sm:h-auto sm:max-h-[560px] object-cover sm:rounded-[20px]"
+              className="w-full aspect-video sm:aspect-auto sm:h-auto sm:max-h-[560px] object-cover sm:rounded-[20px]"
             />
             {post.imageCaption && <figcaption className="nl-mute text-[13px] mt-2.5 px-4 sm:px-0">{post.imageCaption}</figcaption>}
           </figure>
@@ -206,6 +207,11 @@ export default async function BlogPostPage({ params }) {
             )}
 
             <div className="article-body" dangerouslySetInnerHTML={{ __html: contentWithIds }} />
+
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mt-8 sm:mt-10 py-4 border-y border-[var(--nl-line)]">
+              <b className="text-base">Share this story</b>
+              <ShareButtons title={post.title} url={articleShareUrl} />
+            </div>
 
             {faqs.length > 0 && (
               <section className="mt-10" aria-labelledby="faq-h">
@@ -225,7 +231,7 @@ export default async function BlogPostPage({ params }) {
                 have one, otherwise the publication account. */}
             <section id="tip-writer" tabIndex={-1} className="nl-hero !rounded-[20px] mt-8 p-5 sm:p-7 scroll-mt-28 outline-none" aria-labelledby="tip-h">
               <div className="flex items-center gap-3">
-                <span className="nl-av !bg-[var(--nl-y)] !text-[#111]">{author?.blinkUsername ? initials || '⚡' : '⚡'}</span>
+                <span className="nl-av !bg-[var(--nl-y)] !text-[#111]">{(author?.blinkUsername && initials) || <Zap size={22} fill="currentColor" aria-hidden="true" />}</span>
                 <span>
                   <h2 id="tip-h" className="text-lg">{author?.blinkUsername && firstName ? `Zap ${firstName} for this story` : 'Zap Bitcoin Africa Story'}</h2>
                   <span className="nl-sub !text-sm">

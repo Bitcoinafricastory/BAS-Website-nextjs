@@ -92,3 +92,15 @@ export const COVERAGE_TYPES = [
   'External Article',
   'Other',
 ];
+
+// Directory entries filed under these are not in one particular country.
+const NOT_A_COUNTRY = new Set(['Pan-African / Multiple Countries', 'Other African Country']);
+
+/** Entries per real country, as [name, count] pairs, most entries first. */
+export function countByCountry(entities) {
+  const counts = new Map();
+  for (const { country } of entities) {
+    if (country && !NOT_A_COUNTRY.has(country)) counts.set(country, (counts.get(country) || 0) + 1);
+  }
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}

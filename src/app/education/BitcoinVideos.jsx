@@ -20,6 +20,9 @@ function getEmbedUrl(url) {
   }
 }
 
+// Lengths are often saved as a bare number of minutes.
+const length = (d) => (/^\d+$/.test(String(d || '').trim()) ? `${String(d).trim()} min` : d);
+
 export default function BitcoinVideos({ videos = [] }) {
   const [activeVideo, setActiveVideo] = useState(videos[0] || null);
 
@@ -29,8 +32,8 @@ export default function BitcoinVideos({ videos = [] }) {
   const embedSrc = getEmbedUrl(currentVideo?.embedUrl);
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20" aria-labelledby="vid-h">
-      <div className="mb-5 sm:mb-6"><h2 id="vid-h" className="nl-h2">Watch and learn</h2><p className="nl-sub mt-1.5">Short Bitcoin lessons from our classes.</p></div>
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-14 sm:pt-24" aria-labelledby="vid-h">
+      <div className="mb-5 sm:mb-6"><h2 id="vid-h" className="text-[26px] sm:text-[40px] leading-[1.1] !tracking-[-0.03em]">Watch and learn</h2><p className="nl-sub mt-1.5">Bitcoin lessons to watch at your own pace.</p></div>
       <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-8 lg:gap-10">
         {/* Player + details */}
         <div>
@@ -50,7 +53,7 @@ export default function BitcoinVideos({ videos = [] }) {
 
             <div className="flex items-center gap-2 mb-4 nl-mute text-sm">
               <Clock className="w-4 h-4" />
-              <span>{currentVideo.duration}</span>
+              <span>{length(currentVideo.duration)}</span>
             </div>
 
             {currentVideo.description && (
@@ -97,7 +100,7 @@ export default function BitcoinVideos({ videos = [] }) {
                     <h4 className="text-sm font-semibold leading-snug line-clamp-2">{video.title}</h4>
                     <div className="flex items-center gap-1.5 text-xs nl-mute mt-1">
                       <Clock className="w-3 h-3" />
-                      {video.duration}
+                      {length(video.duration)}
                     </div>
                   </div>
                 </button>

@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { ArrowRight, MapPin, Play, Plus } from 'lucide-react';
 import { getAllNews, getTestimonials, getPodcastEpisodes } from '@/lib/news';
 import { getEntities } from '@/lib/entities';
+import { countByCountry } from '@/lib/entityTypes';
 import { getFeatured, getLatest } from '@/lib/editorial';
 import WhatWeDo from '@/components/home/WhatWeDo';
 import { SITE_URL } from '@/lib/schema';
@@ -80,9 +81,6 @@ function SectionHead({ id, title, link, linkText }) {
   );
 }
 
-// Directory entries filed under these are not in one particular country.
-const NOT_A_COUNTRY = /pan-african|multiple|other/i;
-
 export default async function HomePage() {
   const [posts, entities, testimonials, episodes] = await Promise.all([
     getAllNews(),
@@ -98,11 +96,7 @@ export default async function HomePage() {
   const used = [top?.id, ...side.map((p) => p.id)].filter(Boolean);
   const latest = getLatest(posts, 5, used);
 
-  const perCountry = new Map();
-  for (const { country } of entities) {
-    if (country && !NOT_A_COUNTRY.test(country)) perCountry.set(country, (perCountry.get(country) || 0) + 1);
-  }
-  const byCountry = [...perCountry].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const byCountry = countByCountry(entities);
   const countries = byCountry.length;
   const figures = [
     [posts.length, 'Stories published', 'Stories'],

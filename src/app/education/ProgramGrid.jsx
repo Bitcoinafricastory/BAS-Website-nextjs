@@ -12,7 +12,7 @@ export default function ProgramGrid({ programs }) {
   return (
     <>
       {levels.length > 2 && (
-        <div role="group" aria-label="Level" className="nl-scroll !gap-2 mb-5 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
+        <div role="group" aria-label="Level" className="nl-scroll !gap-2 mb-5 -mx-4 px-4 scroll-px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
           {levels.map((l) => (
             <button key={l} type="button" aria-pressed={level === l} onClick={() => setLevel(l)}
               className={`flex-none min-h-10 px-4 rounded-full border text-sm font-semibold ${level === l ? 'bg-[var(--nl-ink)] text-[var(--nl-page)] border-[var(--nl-ink)]' : 'bg-[var(--nl-card)] border-[var(--nl-line2)]'}`}>

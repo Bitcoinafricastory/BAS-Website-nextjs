@@ -226,6 +226,61 @@ textarea.nl-input { min-height: 132px; resize: vertical; line-height: 1.5; }
 .nl-photo > .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--nl-hero), transparent 55%); }
 @media (prefers-reduced-motion: reduce) { .nl-zoom img { transition: none; } .nl-zoom:hover img { transform: none; } }
 
+/* Graduates on laptops: the first card's photo fills it, the others sit beside
+   their words. Phones keep the plain card. */
+@media (min-width: 1024px) {
+  .nl-photo-big > .pic { height: 100%; }
+  .nl-photo-big > .pic::after { background: linear-gradient(to top, #0b0b0b 4%, rgba(11,11,11,.82) 26%, transparent 62%); }
+  .nl-photo-side { justify-content: center; padding-left: 44%; }
+  .nl-photo-side > .pic { inset: 0 auto 0 0; width: 44%; height: 100%; }
+  .nl-photo-side > .pic::after { background: linear-gradient(to left, var(--nl-hero), transparent 38%); }
+}
+/* A path of steps joined by a line that fills in yellow (--p, 0 to 1) */
+.nl-path { --p: 1; position: relative; list-style: none; margin: 0; padding: 0; }
+.nl-path > li { position: relative; padding: 0 0 44px 64px; }
+.nl-path > li:last-child { padding-bottom: 0; }
+.nl-path::before, .nl-path::after { content: ""; position: absolute; left: 21px; top: 22px; bottom: 0; width: 2px; background: var(--nl-line2); }
+.nl-path::after { background: var(--nl-y); transform: scaleY(var(--p)); transform-origin: top; }
+/* the line ends at the last step */
+.nl-path > li:last-child::before { content: ""; position: absolute; z-index: 1; left: 0; top: 40px; bottom: 0; width: 52px; background: var(--nl-page); }
+.nl-path .dot { position: absolute; z-index: 2; left: 0; top: 0; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px; font-weight: 600; background: var(--nl-page); color: var(--nl-mute); border: 2px solid var(--nl-line2); transition: background-color .35s, border-color .35s, color .35s, transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+.nl-path > li[data-on="1"] > .dot { background: var(--nl-y); border-color: var(--nl-y); color: #111; }
+.nl-path > li[data-on="0"] > .dot { transform: scale(.86); }
+@media (min-width: 640px) {
+  .nl-path > li { padding: 0 0 64px 92px; }
+  .nl-path .dot { width: 52px; height: 52px; font-size: 18px; }
+  .nl-path::before, .nl-path::after { left: 25px; }
+}
+.nl-cert { overflow: hidden; border-radius: 16px; border: 1px solid var(--nl-line); box-shadow: 0 24px 50px -28px rgba(0, 0, 0, .45); background: #fff; }
+.nl-cert img { display: block; width: 100%; height: auto; }
+/* The hair braider's story: a QR code being scanned */
+.nl-scan { background: var(--nl-y); color: #111; }
+@keyframes nl-beam { 0%, 100% { transform: translateY(-20px); } 50% { transform: translateY(20px); } }
+@media (prefers-reduced-motion: no-preference) { .nl-scan .beam { animation: nl-beam 3.2s ease-in-out infinite; } }
+/* A dark band across the page, with the years along a line */
+.nl-band { background: #0b0b0b; color: #fff; }
+.nl-years { list-style: none; margin: 0; padding: 0; display: grid; gap: 36px; }
+.nl-years > li { position: relative; margin-left: 6px; padding-left: 26px; border-left: 2px solid #33333a; }
+.nl-years > li::before { content: ""; position: absolute; left: -8px; top: 14px; width: 14px; height: 14px; border-radius: 999px; background: var(--nl-y); }
+@media (min-width: 640px) {
+  .nl-years { grid-template-columns: repeat(3, 1fr); gap: 0; }
+  .nl-years > li { margin-left: 0; padding: 44px 32px 0 0; border-left: 0; border-top: 2px solid #33333a; }
+  .nl-years > li::before { left: 0; top: -8px; }
+}
+:root[data-theme="dark"] .nl-band { background: #141417; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nl-band { background: #141417; } }
+
+/* Motion. The states come from ScrollMotion, which does nothing when the
+   device asks for less motion. */
+@keyframes nl-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes nl-settle { from { transform: scale(1.08); } to { transform: none; } }
+[data-rise][data-motion="wait"], [data-stagger][data-motion="wait"] > * { opacity: 0; }
+[data-rise][data-motion="in"], [data-stagger][data-motion="in"] > * { animation: nl-rise .7s cubic-bezier(.2, .7, .2, 1) backwards; }
+[data-stagger][data-motion="in"] > :nth-child(2) { animation-delay: .1s; }
+[data-stagger][data-motion="in"] > :nth-child(3) { animation-delay: .2s; }
+[data-stagger][data-motion="in"] > :nth-child(n+4) { animation-delay: .3s; }
+@media (prefers-reduced-motion: no-preference) { .nl-settle img { animation: nl-settle 1.8s cubic-bezier(.2, .7, .2, 1) backwards; } }
+
 /* Site header */
 .nl-head { background: var(--nl-card); color: var(--nl-ink); border-bottom: 1px solid var(--nl-line); color-scheme: var(--nl-scheme); }
 .nl-head a.nav { position: relative; display: inline-flex; align-items: center; height: 64px; font-size: 15px; font-weight: 500; }
@@ -268,3 +323,10 @@ textarea.nl-input { min-height: 132px; resize: vertical; line-height: 1.5; }
    same yellow box as the generated one. */
 .nl .article-body h2#key-takeaways { background: var(--nl-soft); border-radius: 16px 16px 0 0; padding: 20px 24px 6px; margin: 0; font-size: 17px; }
 .nl .article-body h2#key-takeaways + ul { background: var(--nl-soft); border-radius: 0 0 16px 16px; padding: 4px 24px 20px 44px; margin-top: 0; color: var(--nl-ink); font-size: 16px; }
+
+/* Email form on a yellow panel: dark button, so it doesn't vanish */
+.nl-on-yellow form { background: #fff; border-color: transparent; max-width: none; }
+.nl-on-yellow input { color: #111; }
+.nl-on-yellow input::placeholder { color: #6b7280; }
+.nl-on-yellow .nl-btn { background: #111; color: #fff; }
+.nl-on-yellow p { color: #111; }

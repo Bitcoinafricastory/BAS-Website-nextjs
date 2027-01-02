@@ -1,4 +1,5 @@
 import { getEntities } from '@/lib/entities';
+import { countByCountry } from '@/lib/entityTypes';
 import { SITE_URL, entityListSchema, breadcrumbSchema, jsonLdScript } from '@/lib/schema';
 import DirectoryExplorer from './DirectoryExplorer';
 
@@ -29,7 +30,7 @@ export default async function DirectoryPage() {
     ]),
   ].filter(Boolean);
 
-  const countries = new Set(entities.map((e) => e.country).filter(Boolean)).size;
+  const countries = countByCountry(entities).length;
 
   return (
     <div className="nl pt-16">
@@ -41,7 +42,7 @@ export default async function DirectoryPage() {
           <div>
             <h1 className="nl-h1 !font-normal">The African Bitcoin directory</h1>
             <p className="nl-sub sm:!text-[17px] mt-1.5">
-              {entities.length} people, companies and communities building Bitcoin{countries ? ` in ${countries} countries` : ''}.
+              {entities.length} people, companies and communities building Bitcoin{countries ? ` in ${countries} countries and beyond` : ''}.
             </p>
           </div>
           <a href="#add" className="nl-btn2 !min-h-11 hidden sm:inline-flex">Add your project</a>
