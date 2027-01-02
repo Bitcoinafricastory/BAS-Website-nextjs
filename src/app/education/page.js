@@ -7,6 +7,7 @@ import ProgramGrid from './ProgramGrid';
 import NewsletterSignup from '@/components/NewsletterSignup';
 import Carousel from '@/components/Carousel';
 import ScrollMotion from '@/components/ScrollMotion';
+import FeedbackWall from './FeedbackWall';
 import WhereWeTeach from './WhereWeTeach';
 import Avatar from '@/components/ui/Avatar';
 import { getTestimonials } from '@/lib/news';
@@ -76,14 +77,6 @@ const USES = [
   { Icon: Send, text: 'Yes I have, for cross border payments.', who: 'Cohort 3' },
   { Icon: Smartphone, text: 'I have been able to top up my mobile with data and airtime using the Bitcoin Lightning Network.', who: 'Cohort 7' },
 ];
-const FEEDBACK = [
-  { id: 'c7-daily', name: 'Cohort 7 student', text: 'I see Bitcoin not as an alternative anymore, but as something I must put effort into understanding and making part of my daily life.' },
-  { id: 'c3-zero', name: 'Cohort 3 student', text: 'I had basically zero knowledge of the technology behind Bitcoin, but the program has opened my eyes to the innovations and need of Bitcoin.' },
-  { id: 'c5-asset', name: 'Cohort 5 student', text: 'Before the program, I saw Bitcoin as a trading asset. Now I understand that it is digital money that is decentralized and gives individuals full control over their money and value without relying on banks.' },
-  { id: 'c4-more', name: 'Cohort 4 student', text: 'I had thought that I could only learn the basic things of Bitcoin and keep it on the surface but after this programme, I want to learn even more.' },
-  { id: 'c6-regret', name: 'Cohort 6 student', text: 'Future cohorts should take their time to learn about Bitcoin in this Bitcoin Africa Story educational program and they will never have regrets.' },
-  { id: 'c4-tutors', name: 'Cohort 4 student', text: 'Lessons delivery hasn’t been centralised on one tutor but rather distributed among great minds across Africa, which is a plus.' },
-].map((f) => ({ ...f, role: 'End of course feedback', anonymous: true }));
 
 const H2 = 'text-[26px] sm:text-[40px] leading-[1.1] !tracking-[-0.03em]';
 const classTime = (d) => new Date(`${d}T16:00:00Z`).getTime();
@@ -103,10 +96,9 @@ export default async function EducationPage() {
   // Cohorts that have finished are not offered as programs to join.
   const programs = (savedPrograms || []).filter((p) => !isClosedCohort(p));
 
-  // Student feedback first, then Dashboard > Education testimonials, then the
+  // People who gave their name: Dashboard > Education testimonials, then the
   // site testimonials that are about our teaching.
   const quotes = [
-    ...FEEDBACK,
     ...(testimonials || []),
     ...siteTestimonials.filter((t) => /educat|diploma|graduate/i.test(t.text || '')),
   ].filter((t) => t.text && t.name);
@@ -297,14 +289,17 @@ export default async function EducationPage() {
         </ol>
       </section>
 
-      {/* ===== Quotes: one at a time on laptops, cards on phones ===== */}
+      {/* ===== All the student feedback, on a moving wall ===== */}
+      <FeedbackWall id="wall-h" />
+
+      {/* ===== Named quotes: one at a time on laptops, cards on phones ===== */}
       {quotes.length > 0 && (
-        <Carousel id="quotes-h" title="What people say about our classes">
+        <Carousel id="quotes-h" title="From graduates and friends">
           {quotes.map((t) => (
             <figure key={t.id} className="nl-card flex-none w-[86%] sm:w-[calc((100%-20px)/2)] lg:w-full p-6 sm:p-7 lg:!px-0 lg:!py-12 lg:!bg-transparent lg:!rounded-none lg:!border-x-0 flex flex-col justify-between gap-6 lg:gap-10 m-0">
               <blockquote className={t.text.length < 190 ? 'text-[20px] sm:text-[22px] lg:text-[44px] leading-snug lg:leading-[1.2] tracking-[-0.01em] lg:tracking-[-0.03em] lg:max-w-[25em]' : 'text-[16px] sm:text-[17px] lg:text-[28px] leading-relaxed lg:leading-[1.4] lg:tracking-[-0.02em] lg:max-w-[38em]'}>{t.text.replace(/\s+/g, ' ').trim()}</blockquote>
               <figcaption className="flex items-center gap-3">
-                {!t.anonymous && <Avatar src={t.image} name={t.name} size={44} className="nl-av !w-11 !h-11 !bg-none !bg-[var(--nl-soft)] rounded-full" />}
+                <Avatar src={t.image} name={t.name} size={44} className="nl-av !w-11 !h-11 !bg-none !bg-[var(--nl-soft)] rounded-full" />
                 <span><b className="block text-[15px] lg:text-[17px]">{t.name}</b>{t.role && <span className="nl-mute text-sm lg:text-[15px]">{t.role}</span>}</span>
               </figcaption>
             </figure>

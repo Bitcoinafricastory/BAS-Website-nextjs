@@ -17,7 +17,7 @@ export const metadata = {
 
 const MILESTONES = [
   ['2024', 'Started teaching Bitcoin in Nigeria, reached our first 100 students, and took classes to Ghana, Kenya and South Africa.'],
-  ['2025', 'Grew to 300+ community members, ran six online Bitcoin Diplomas, hosted 10+ events, and launched Bitcoin Ikorodu.'],
+  ['2025', 'Grew to 300+ community members, ran four online Bitcoin Diploma cohorts, hosted 10+ events, and launched Bitcoin Ikorodu.'],
   ['2026', 'Published 100 stories, mapped 100+ builders in the directory, launched the podcast, and ran Cohort 8.'],
   ['2026', 'Opened our stories and podcast to everyone under CC BY-SA 4.0.'],
 ];
